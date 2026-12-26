@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="charforge playbook">
+<title>CharForge Playbook</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #F6F7F9; --surface: #FFFFFF; --ink: #1D2330; --muted: #606B7D; --line: #DDE3EC;
+  --accent: #2E5BFF; --tint: #EEF2FF;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas);
+  font: 15px/1.5 "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+body:has(dialog[open]) { overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); font-size: 13px; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+button, .save, .cta {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  text-decoration: none; white-space: nowrap; background: none; border: 0; border-radius: 6px;
+}
+button:hover { color: var(--ink); }
+button[aria-pressed=true] { color: var(--accent); background: var(--tint); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.save { color: var(--accent); padding: 4px 2px; }
+.save:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cta { display: inline-block; padding: 9px 18px; color: #fff; background: var(--accent); }
+.cta:hover { color: #fff; background: #2049DB; }
+
+/* Header band */
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 28px; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center;
+  gap: 0 10px; max-width: 100%; padding: 14px 0; }
+h1 { font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em;
+  overflow-wrap: anywhere; }
+#tabs { flex: 1 1 200px; display: flex; min-width: 0; overflow-x: auto; }
+#tabs button { flex: none; min-height: 44px; padding: 0 14px; font-size: 15px;
+  border-radius: 0; }
+#tabs button:focus-visible { outline-offset: -3px; }
+#tabs button[aria-pressed=true] { color: var(--ink); background: none;
+  box-shadow: inset 0 -3px var(--accent); }
+#search { align-self: center; flex: 0 1 260px; min-width: 0; margin: 10px 0; padding: 8px 12px;
+  font: inherit; color: inherit; background: var(--canvas); border: 1px solid var(--line);
+  border-radius: 6px; }
+#search::placeholder { color: var(--muted); opacity: 1; }
+main { padding-top: 24px; padding-bottom: 56px; }
+
+/* Image stages: the nearest data-bg wins, so the lightbox can differ from the page. */
+[data-bg=checker], [data-background=checker] { --stage: #fff conic-gradient(#E9EDF3 25%,
+  #fff 0 50%, #E9EDF3 0 75%, #fff 0) 0 0 / 20px 20px; }
+[data-bg=white], [data-background=white] { --stage: #FFFFFF; }
+[data-bg=dark], [data-background=dark] { --stage: #1D2330; }
+[data-bg=chat], [data-background=chat] { --stage: #B2C7D9; }
+.stage { position: relative; background: var(--stage); }
+.stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+button.stage { display: block; width: 100%; padding: 0; cursor: zoom-in; }
+
+/* Master sheet: always on white, at its natural ratio */
+#master { display: grid; gap: 16px; margin-bottom: 24px; }
+.master { max-width: 760px; background: #FFFFFF; border: 1px solid var(--line); }
+.master .stage { background: #FFFFFF; aspect-ratio: auto; border-radius: 0; }
+.master .stage img { height: auto; }
+.master .info { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-top: 1px solid var(--line); }
+.master .info > div { min-width: 0; }
+.master h2 { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.master .cta { flex: none; padding: 5px 14px; border-radius: 99px; }
+.master .wide { display: none; }
+@media (min-width: 680px) {
+  .master { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr); }
+  .master .stage { align-self: center; }
+  .master .info { flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 18px; padding: 20px 24px; border-top: 0; border-left: 1px solid var(--line); }
+  .master h2 { margin-bottom: 4px; font-size: 18px; }
+  .master .cta { padding: 9px 18px; border-radius: 6px; }
+  .master .wide { display: inline; }
+  .master .narrow { display: none; }
+}
+
+/* Toolbar and sticker sheet read as one piece of paper */
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 6px 20px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--line); }
+#variants, #modes, .formats, .swatches { display: flex; align-items: center; }
+#variants { flex-wrap: wrap; gap: 2px; }
+#variants button { min-height: 36px; padding: 0 11px; font-size: 14px; }
+#variants .count { margin-left: 5px; font-size: 12px; font-weight: 500; }
+.divider { width: 1px; height: 18px; margin: 0 7px; background: var(--line); }
+.tools { display: flex; align-items: center; gap: 14px; }
+#modes { padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
+#modes button { min-height: 28px; padding: 0 10px; }
+.swatches button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border-radius: 50%; }
+.swatches button::before { content: ""; width: 20px; height: 20px; background: var(--stage);
+  border: 1px solid #B9C3D1; border-radius: 50%; }
+.swatches button[aria-pressed=true] { background: none; }
+.swatches button[aria-pressed=true]::before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+
+#exports { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-top: 0; }
+.card { display: flex; flex-direction: column; min-width: 0; padding: 10px;
+  outline: 1px solid var(--line); }
+.card .stage { aspect-ratio: 1; }
+.card .stage img { position: absolute; inset: 0; padding: 6px; }
+.badge { position: absolute; top: 6px; left: 6px; padding: 1px 7px; font-size: 11px;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.card .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card .line:first-child { margin: 8px 2px 2px; }
+.card .line:last-child { align-items: center; margin: auto 2px 0 0; }
+.card h3 { min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.card .muted { flex: none; font-size: 12px; }
+.card .info { display: flex; flex: 1; flex-direction: column; }
+.formats button, .format { min-height: 28px; padding: 0 7px; font-size: 12px; }
+.format { padding: 0 2px; color: var(--muted); font-weight: 600; line-height: 28px; }
+.empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 14px;
+  padding: 56px 16px; color: var(--muted); text-align: center; }
+
+/* Lightbox */
+dialog { width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  padding: 0; color: inherit; background: var(--surface); border: 0; border-radius: 8px; }
+dialog::backdrop { background: rgba(29, 35, 48, .72); }
+.box-bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; }
+#box-name { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+#close { flex: none; width: 40px; height: 40px; font-size: 16px; }
+dialog .stage { display: flex; align-items: center; justify-content: center; padding: 14px;
+  height: min(62vh, 640px); border: solid var(--line); border-width: 1px 0; }
+.nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 40px; margin-top: -20px;
+  color: var(--ink); font-size: 20px; line-height: 1; background: #fff;
+  border: 1px solid var(--line); border-radius: 50%; }
+.nav:hover { color: var(--accent); }
+#prev { left: 12px; } #next { right: 12px; }
+.panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 20px; padding: 12px 18px 14px; }
+@media (max-width: 679px) {
+  .wrap { padding: 0 12px; }
+  header .wrap { gap: 0 12px; }
+  .title { padding: 10px 0 4px; }
+  #tabs { order: 1; flex-basis: 100%; }
+  #search { flex: 1 1 200px; margin: 6px 0; font-size: 16px; }
+  main { padding-top: 12px; padding-bottom: 40px; }
+  #master { margin-bottom: 12px; }
+  .toolbar { padding: 6px; }
+  #variants { gap: 0; }
+  #variants button { padding: 0 5px; font-size: 13px; }
+  #variants .count { margin-left: 0; font-size: 11px; }
+  .divider { margin: 0 3px; }
+  .tools { flex: 1; justify-content: space-between; }
+  #exports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 6px; }
+  .panel { padding: 10px 12px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, .cta { transition: color .12s, background-color .12s, box-shadow .12s; }
+  dialog[open] { animation: open .16s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(8px); } }
+}
+</style>
+</head>
+<body data-bg="checker">
+<header>
+  <div class="wrap">
+    <div class="title"><h1>CharForge Playbook</h1><p class="muted" id="summary"></p></div>
+    <nav id="tabs" aria-label="캐릭터"></nav>
+    <input type="search" id="search" placeholder="포즈·파일명 검색" aria-label="포즈·파일명 검색">
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p>이 페이지를 보려면 JavaScript가 필요합니다.</p></noscript>
+  <section id="master-section" aria-label="마스터 시트"><div id="master"></div></section>
+  <section aria-label="이모티콘과 스티커">
+    <div class="toolbar">
+      <div id="variants" role="group" aria-label="종류"></div>
+      <div class="tools">
+        <div class="swatches" id="page-backgrounds" role="group" aria-label="배경"></div>
+        <div id="modes" role="group" aria-label="포맷"></div>
+      </div>
+    </div>
+    <div id="exports"></div>
+  </section>
+</main>
+<dialog id="lightbox" aria-labelledby="box-name" data-bg="checker">
+  <div class="box-bar">
+    <h2 id="box-name"></h2>
+    <span class="muted" id="box-position"></span>
+    <button type="button" id="close" aria-label="닫기">✕</button>
+  </div>
+  <div class="stage">
+    <button type="button" class="nav" id="prev" aria-label="이전">‹</button>
+    <img id="box-image" alt="">
+    <button type="button" class="nav" id="next" aria-label="다음">›</button>
+  </div>
+  <div class="panel">
+    <p class="muted facts" id="box-meta"></p>
+    <div class="row">
+      <div class="swatches" id="box-backgrounds" role="group" aria-label="배경"></div>
+      <div class="formats" id="box-formats" role="group" aria-label="포맷"></div>
+      <a class="cta" id="box-download">다운로드</a>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="data">{"characters":[{"id":"haguri","display_name":"하구리","master":[{"name":"haguri_master_sheet.png","url":"assets/haguri/master/haguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":638480,"format":"png"}],"exports":[{"name":"haguri_feast_dccon.gif","url":"assets/haguri/exports/haguri_feast_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":328680,"format":"gif","pose":"feast","variant":"dccon"},{"name":"haguri_feast_emoticon.gif","url":"assets/haguri/exports/haguri_feast_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":762928,"format":"gif","pose":"feast","variant":"emoticon"},{"name":"haguri_feast_emoticon.webp","url":"assets/haguri/exports/haguri_feast_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":823684,"format":"webp","pose":"feast","variant":"emoticon"}]},{"id":"hayoon","display_name":"하윤","master":[{"name":"hayoon_master_sheet.png","url":"assets/hayoon/master/hayoon_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":920780,"format":"png"},{"name":"hayoon_ponytail_master_sheet.png","url":"assets/hayoon/master/hayoon_ponytail_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":885824,"format":"png"}],"exports":[{"name":"hayoon_catdance_dccon.gif","url":"assets/hayoon/exports/hayoon_catdance_dccon.gif","width":200,"height":200,"frames":20,"size_bytes":304349,"format":"gif","pose":"catdance","variant":"dccon"},{"name":"hayoon_catdance_emoticon.gif","url":"assets/hayoon/exports/hayoon_catdance_emoticon.gif","width":360,"height":360,"frames":20,"size_bytes":769222,"format":"gif","pose":"catdance","variant":"emoticon"},{"name":"hayoon_catdance_emoticon.webp","url":"assets/hayoon/exports/hayoon_catdance_emoticon.webp","width":360,"height":360,"frames":20,"size_bytes":653972,"format":"webp","pose":"catdance","variant":"emoticon"},{"name":"hayoon_catsway_dccon.gif","url":"assets/hayoon/exports/hayoon_catsway_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":180684,"format":"gif","pose":"catsway","variant":"dccon"},{"name":"hayoon_catsway_emoticon.gif","url":"assets/hayoon/exports/hayoon_catsway_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":444420,"format":"gif","pose":"catsway","variant":"emoticon"},{"name":"hayoon_catsway_emoticon.webp","url":"assets/hayoon/exports/hayoon_catsway_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":366044,"format":"webp","pose":"catsway","variant":"emoticon"},{"name":"hayoon_cheekv_bubble.gif","url":"assets/hayoon/exports/hayoon_cheekv_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":92917,"format":"gif","pose":"cheekv","variant":"bubble"},{"name":"hayoon_cheekv_bubble.webp","url":"assets/hayoon/exports/hayoon_cheekv_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":66840,"format":"webp","pose":"cheekv","variant":"bubble"},{"name":"hayoon_cheekv_dccon.gif","url":"assets/hayoon/exports/hayoon_cheekv_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":40410,"format":"gif","pose":"cheekv","variant":"dccon"},{"name":"hayoon_cheekv_emoticon.gif","url":"assets/hayoon/exports/hayoon_cheekv_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":158231,"format":"gif","pose":"cheekv","variant":"emoticon"},{"name":"hayoon_cheekv_emoticon.webp","url":"assets/hayoon/exports/hayoon_cheekv_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":101782,"format":"webp","pose":"cheekv","variant":"emoticon"},{"name":"hayoon_cheer_bubble.gif","url":"assets/hayoon/exports/hayoon_cheer_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":92882,"format":"gif","pose":"cheer","variant":"bubble"},{"name":"hayoon_cheer_bubble.webp","url":"assets/hayoon/exports/hayoon_cheer_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":65818,"format":"webp","pose":"cheer","variant":"bubble"},{"name":"hayoon_cheer_dccon.gif","url":"assets/hayoon/exports/hayoon_cheer_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":39929,"format":"gif","pose":"cheer","variant":"dccon"},{"name":"hayoon_cheer_emoticon.gif","url":"assets/hayoon/exports/hayoon_cheer_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":152300,"format":"gif","pose":"cheer","variant":"emoticon"},{"name":"hayoon_cheer_emoticon.webp","url":"assets/hayoon/exports/hayoon_cheer_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":101360,"format":"webp","pose":"cheer","variant":"emoticon"},{"name":"hayoon_chicken_dccon.gif","url":"assets/hayoon/exports/hayoon_chicken_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":61247,"format":"gif","pose":"chicken","variant":"dccon"},{"name":"hayoon_chicken_emoticon.gif","url":"assets/hayoon/exports/hayoon_chicken_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":153566,"format":"gif","pose":"chicken","variant":"emoticon"},{"name":"hayoon_chicken_emoticon.webp","url":"assets/hayoon/exports/hayoon_chicken_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":105748,"format":"webp","pose":"chicken","variant":"emoticon"},{"name":"hayoon_chicken_full_dccon.gif","url":"assets/hayoon/exports/hayoon_chicken_full_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":61866,"format":"gif","pose":"chicken_full","variant":"dccon"},{"name":"hayoon_chicken_full_emoticon.gif","url":"assets/hayoon/exports/hayoon_chicken_full_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":154734,"format":"gif","pose":"chicken_full","variant":"emoticon"},{"name":"hayoon_chicken_full_emoticon.webp","url":"assets/hayoon/exports/hayoon_chicken_full_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":111826,"format":"webp","pose":"chicken_full","variant":"emoticon"},{"name":"hayoon_deadpandance_dccon.gif","url":"assets/hayoon/exports/hayoon_deadpandance_dccon.gif","width":200,"height":200,"frames":18,"size_bytes":269108,"format":"gif","pose":"deadpandance","variant":"dccon"},{"name":"hayoon_deadpandance_emoticon.gif","url":"assets/hayoon/exports/hayoon_deadpandance_emoticon.gif","width":360,"height":360,"frames":18,"size_bytes":668327,"format":"gif","pose":"deadpandance","variant":"emoticon"},{"name":"hayoon_deadpandance_emoticon.webp","url":"assets/hayoon/exports/hayoon_deadpandance_emoticon.webp","width":360,"height":360,"frames":18,"size_bytes":445212,"format":"webp","pose":"deadpandance","variant":"emoticon"},{"name":"hayoon_glam_bubble.gif","url":"assets/hayoon/exports/hayoon_glam_bubble.gif","width":360,"height":360,"frames":12,"size_bytes":188550,"format":"gif","pose":"glam","variant":"bubble"},{"name":"hayoon_glam_bubble.webp","url":"assets/hayoon/exports/hayoon_glam_bubble.webp","width":360,"height":360,"frames":12,"size_bytes":160928,"format":"webp","pose":"glam","variant":"bubble"},{"name":"hayoon_glam_dccon.gif","url":"assets/hayoon/exports/hayoon_glam_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":81499,"format":"gif","pose":"glam","variant":"dccon"},{"name":"hayoon_glam_emoticon.gif","url":"assets/hayoon/exports/hayoon_glam_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":308668,"format":"gif","pose":"glam","variant":"emoticon"},{"name":"hayoon_glam_emoticon.webp","url":"assets/hayoon/exports/hayoon_glam_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":243842,"format":"webp","pose":"glam","variant":"emoticon"},{"name":"hayoon_hawawa_bubble.gif","url":"assets/hayoon/exports/hayoon_hawawa_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":81029,"format":"gif","pose":"hawawa","variant":"bubble"},{"name":"hayoon_hawawa_bubble.webp","url":"assets/hayoon/exports/hayoon_hawawa_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":59364,"format":"webp","pose":"hawawa","variant":"bubble"},{"name":"hayoon_hawawa_dccon.gif","url":"assets/hayoon/exports/hayoon_hawawa_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":34907,"format":"gif","pose":"hawawa","variant":"dccon"},{"name":"hayoon_hawawa_emoticon.gif","url":"assets/hayoon/exports/hayoon_hawawa_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":135872,"format":"gif","pose":"hawawa","variant":"emoticon"},{"name":"hayoon_hawawa_emoticon.webp","url":"assets/hayoon/exports/hayoon_hawawa_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":89952,"format":"webp","pose":"hawawa","variant":"emoticon"},{"name":"hayoon_heart_bubble.gif","url":"assets/hayoon/exports/hayoon_heart_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":84015,"format":"gif","pose":"heart","variant":"bubble"},{"name":"hayoon_heart_bubble.webp","url":"assets/hayoon/exports/hayoon_heart_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":58102,"format":"webp","pose":"heart","variant":"bubble"},{"name":"hayoon_heart_dccon.gif","url":"assets/hayoon/exports/hayoon_heart_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36765,"format":"gif","pose":"heart","variant":"dccon"},{"name":"hayoon_heart_emoticon.gif","url":"assets/hayoon/exports/hayoon_heart_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":139556,"format":"gif","pose":"heart","variant":"emoticon"},{"name":"hayoon_heart_emoticon.webp","url":"assets/hayoon/exports/hayoon_heart_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":88362,"format":"webp","pose":"heart","variant":"emoticon"},{"name":"hayoon_hipdance_dccon.gif","url":"assets/hayoon/exports/hayoon_hipdance_dccon.gif","width":200,"height":200,"frames":64,"size_bytes":915538,"format":"gif","pose":"hipdance","variant":"dccon"},{"name":"hayoon_hipdance_emoticon.gif","url":"assets/hayoon/exports/hayoon_hipdance_emoticon.gif","width":360,"height":360,"frames":64,"size_bytes":2009711,"format":"gif","pose":"hipdance","variant":"emoticon"},{"name":"hayoon_hipdance_emoticon.webp","url":"assets/hayoon/exports/hayoon_hipdance_emoticon.webp","width":360,"height":360,"frames":64,"size_bytes":1492588,"format":"webp","pose":"hipdance","variant":"emoticon"},{"name":"hayoon_hoeeng_bubble.gif","url":"assets/hayoon/exports/hayoon_hoeeng_bubble.gif","width":360,"height":360,"frames":12,"size_bytes":240880,"format":"gif","pose":"hoeeng","variant":"bubble"},{"name":"hayoon_hoeeng_bubble.webp","url":"assets/hayoon/exports/hayoon_hoeeng_bubble.webp","width":360,"height":360,"frames":12,"size_bytes":178638,"format":"webp","pose":"hoeeng","variant":"bubble"},{"name":"hayoon_hoeeng_dccon.gif","url":"assets/hayoon/exports/hayoon_hoeeng_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":105521,"format":"gif","pose":"hoeeng","variant":"dccon"},{"name":"hayoon_hoeeng_emoticon.gif","url":"assets/hayoon/exports/hayoon_hoeeng_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":413063,"format":"gif","pose":"hoeeng","variant":"emoticon"},{"name":"hayoon_hoeeng_emoticon.webp","url":"assets/hayoon/exports/hayoon_hoeeng_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":269116,"format":"webp","pose":"hoeeng","variant":"emoticon"},{"name":"hayoon_hungry_bubble.gif","url":"assets/hayoon/exports/hayoon_hungry_bubble.gif","width":360,"height":360,"frames":8,"size_bytes":203257,"format":"gif","pose":"hungry","variant":"bubble"},{"name":"hayoon_hungry_bubble.webp","url":"assets/hayoon/exports/hayoon_hungry_bubble.webp","width":360,"height":360,"frames":8,"size_bytes":141294,"format":"webp","pose":"hungry","variant":"bubble"},{"name":"hayoon_hungry_dccon.gif","url":"assets/hayoon/exports/hayoon_hungry_dccon.gif","width":200,"height":200,"frames":8,"size_bytes":86386,"format":"gif","pose":"hungry","variant":"dccon"},{"name":"hayoon_hungry_emoticon.gif","url":"assets/hayoon/exports/hayoon_hungry_emoticon.gif","width":360,"height":360,"frames":8,"size_bytes":348906,"format":"gif","pose":"hungry","variant":"emoticon"},{"name":"hayoon_hungry_emoticon.webp","url":"assets/hayoon/exports/hayoon_hungry_emoticon.webp","width":360,"height":360,"frames":8,"size_bytes":214046,"format":"webp","pose":"hungry","variant":"emoticon"},{"name":"hayoon_kiss_bubble.gif","url":"assets/hayoon/exports/hayoon_kiss_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":87087,"format":"gif","pose":"kiss","variant":"bubble"},{"name":"hayoon_kiss_bubble.webp","url":"assets/hayoon/exports/hayoon_kiss_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":64590,"format":"webp","pose":"kiss","variant":"bubble"},{"name":"hayoon_kiss_dccon.gif","url":"assets/hayoon/exports/hayoon_kiss_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36850,"format":"gif","pose":"kiss","variant":"dccon"},{"name":"hayoon_kiss_emoticon.gif","url":"assets/hayoon/exports/hayoon_kiss_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":144562,"format":"gif","pose":"kiss","variant":"emoticon"},{"name":"hayoon_kiss_emoticon.webp","url":"assets/hayoon/exports/hayoon_kiss_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99864,"format":"webp","pose":"kiss","variant":"emoticon"},{"name":"hayoon_kyaa_bubble.gif","url":"assets/hayoon/exports/hayoon_kyaa_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":94177,"format":"gif","pose":"kyaa","variant":"bubble"},{"name":"hayoon_kyaa_bubble.webp","url":"assets/hayoon/exports/hayoon_kyaa_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":65408,"format":"webp","pose":"kyaa","variant":"bubble"},{"name":"hayoon_kyaa_dccon.gif","url":"assets/hayoon/exports/hayoon_kyaa_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":40003,"format":"gif","pose":"kyaa","variant":"dccon"},{"name":"hayoon_kyaa_emoticon.gif","url":"assets/hayoon/exports/hayoon_kyaa_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":154223,"format":"gif","pose":"kyaa","variant":"emoticon"},{"name":"hayoon_kyaa_emoticon.webp","url":"assets/hayoon/exports/hayoon_kyaa_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":100258,"format":"webp","pose":"kyaa","variant":"emoticon"},{"name":"hayoon_nyang_dccon.gif","url":"assets/hayoon/exports/hayoon_nyang_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":60176,"format":"gif","pose":"nyang","variant":"dccon"},{"name":"hayoon_nyang_emoticon.gif","url":"assets/hayoon/exports/hayoon_nyang_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":148512,"format":"gif","pose":"nyang","variant":"emoticon"},{"name":"hayoon_nyang_emoticon.webp","url":"assets/hayoon/exports/hayoon_nyang_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99322,"format":"webp","pose":"nyang","variant":"emoticon"},{"name":"hayoon_passout_dccon.gif","url":"assets/hayoon/exports/hayoon_passout_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":78036,"format":"gif","pose":"passout","variant":"dccon"},{"name":"hayoon_passout_emoticon.gif","url":"assets/hayoon/exports/hayoon_passout_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":203094,"format":"gif","pose":"passout","variant":"emoticon"},{"name":"hayoon_passout_emoticon.webp","url":"assets/hayoon/exports/hayoon_passout_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":104910,"format":"webp","pose":"passout","variant":"emoticon"},{"name":"hayoon_pout_bubble.gif","url":"assets/hayoon/exports/hayoon_pout_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":88903,"format":"gif","pose":"pout","variant":"bubble"},{"name":"hayoon_pout_bubble.webp","url":"assets/hayoon/exports/hayoon_pout_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":61514,"format":"webp","pose":"pout","variant":"bubble"},{"name":"hayoon_pout_dccon.gif","url":"assets/hayoon/exports/hayoon_pout_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":38974,"format":"gif","pose":"pout","variant":"dccon"},{"name":"hayoon_pout_emoticon.gif","url":"assets/hayoon/exports/hayoon_pout_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":144331,"format":"gif","pose":"pout","variant":"emoticon"},{"name":"hayoon_pout_emoticon.webp","url":"assets/hayoon/exports/hayoon_pout_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":95432,"format":"webp","pose":"pout","variant":"emoticon"},{"name":"hayoon_sit_dccon.gif","url":"assets/hayoon/exports/hayoon_sit_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":70548,"format":"gif","pose":"sit","variant":"dccon"},{"name":"hayoon_sit_emoticon.gif","url":"assets/hayoon/exports/hayoon_sit_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":177937,"format":"gif","pose":"sit","variant":"emoticon"},{"name":"hayoon_sit_emoticon.webp","url":"assets/hayoon/exports/hayoon_sit_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":102756,"format":"webp","pose":"sit","variant":"emoticon"},{"name":"hayoon_sit_sticker_512.png","url":"assets/hayoon/exports/hayoon_sit_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":230660,"format":"png","pose":"sit","variant":"sticker_512"},{"name":"hayoon_sleepy_bubble.gif","url":"assets/hayoon/exports/hayoon_sleepy_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":68671,"format":"gif","pose":"sleepy","variant":"bubble"},{"name":"hayoon_sleepy_bubble.webp","url":"assets/hayoon/exports/hayoon_sleepy_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":50844,"format":"webp","pose":"sleepy","variant":"bubble"},{"name":"hayoon_sleepy_dccon.gif","url":"assets/hayoon/exports/hayoon_sleepy_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":38303,"format":"gif","pose":"sleepy","variant":"dccon"},{"name":"hayoon_sleepy_emoticon.gif","url":"assets/hayoon/exports/hayoon_sleepy_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":149907,"format":"gif","pose":"sleepy","variant":"emoticon"},{"name":"hayoon_sleepy_emoticon.webp","url":"assets/hayoon/exports/hayoon_sleepy_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99026,"format":"webp","pose":"sleepy","variant":"emoticon"},{"name":"hayoon_wave_bubble.gif","url":"assets/hayoon/exports/hayoon_wave_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":65496,"format":"gif","pose":"wave","variant":"bubble"},{"name":"hayoon_wave_bubble.webp","url":"assets/hayoon/exports/hayoon_wave_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":45360,"format":"webp","pose":"wave","variant":"bubble"},{"name":"hayoon_wave_bubble_512.png","url":"assets/hayoon/exports/hayoon_wave_bubble_512.png","width":512,"height":625,"frames":1,"size_bytes":193905,"format":"png","pose":"wave","variant":"bubble_512"},{"name":"hayoon_wave_dccon.gif","url":"assets/hayoon/exports/hayoon_wave_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36817,"format":"gif","pose":"wave","variant":"dccon"},{"name":"hayoon_wave_emoticon.gif","url":"assets/hayoon/exports/hayoon_wave_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":135346,"format":"gif","pose":"wave","variant":"emoticon"},{"name":"hayoon_wave_emoticon.webp","url":"assets/hayoon/exports/hayoon_wave_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":85584,"format":"webp","pose":"wave","variant":"emoticon"},{"name":"hayoon_wave_sticker_512.png","url":"assets/hayoon/exports/hayoon_wave_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":183590,"format":"png","pose":"wave","variant":"sticker_512"}]},{"id":"ipsilon","display_name":"입실론","master":[{"name":"ipsilon_master_sheet.png","url":"assets/ipsilon/master/ipsilon_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":901436,"format":"png"}],"exports":[{"name":"ipsilon_feast_dccon.gif","url":"assets/ipsilon/exports/ipsilon_feast_dccon.gif","width":200,"height":200,"frames":16,"size_bytes":217634,"format":"gif","pose":"feast","variant":"dccon"},{"name":"ipsilon_feast_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_feast_emoticon.gif","width":360,"height":360,"frames":16,"size_bytes":483338,"format":"gif","pose":"feast","variant":"emoticon"},{"name":"ipsilon_feast_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_feast_emoticon.webp","width":360,"height":360,"frames":16,"size_bytes":595330,"format":"webp","pose":"feast","variant":"emoticon"},{"name":"ipsilon_hide_dccon.gif","url":"assets/ipsilon/exports/ipsilon_hide_dccon.gif","width":200,"height":200,"frames":13,"size_bytes":194311,"format":"gif","pose":"hide","variant":"dccon"},{"name":"ipsilon_hide_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_hide_emoticon.gif","width":360,"height":360,"frames":13,"size_bytes":476478,"format":"gif","pose":"hide","variant":"emoticon"},{"name":"ipsilon_hide_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_hide_emoticon.webp","width":360,"height":360,"frames":13,"size_bytes":314682,"format":"webp","pose":"hide","variant":"emoticon"},{"name":"ipsilon_surprised_dccon.gif","url":"assets/ipsilon/exports/ipsilon_surprised_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":138349,"format":"gif","pose":"surprised","variant":"dccon"},{"name":"ipsilon_surprised_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_surprised_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":329557,"format":"gif","pose":"surprised","variant":"emoticon"},{"name":"ipsilon_surprised_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_surprised_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":320922,"format":"webp","pose":"surprised","variant":"emoticon"}]}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const BACKGROUNDS = [["checker", "체커보드"], ["white", "화이트"], ["dark", "다크"],
+  ["chat", "채팅방"]];
+// DCCon repeats the emoticon poses, so only its own tab shows it.
+const VARIANTS = [["default", "기본"], ["emoticon", "이모티콘"], ["bubble", "말풍선"],
+  ["still", "스티커"], ["dccon", "디시콘"]];
+const MODES = [["gif", "GIF"], ["webp", "WebP"], ["all", "전체"]];
+const FALLBACK = { gif: ["gif", "webp", "png"], webp: ["webp", "gif", "png"], all: [] };
+const FORMAT_LABELS = { webp: "WebP" };
+const $ = (id) => document.getElementById(id);
+const state = { character: DATA.characters[0], variant: "default", mode: "webp",
+  query: "" };
+let groups = [];
+let box = { items: [], index: 0, master: false };
+
+// Every piece of data reaches the page through textContent or a DOM property.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(text, onClick) {
+  const node = el("button", "", text);
+  node.type = "button";
+  node.addEventListener("click", onClick);
+  return node;
+}
+const press = (node, on) => node.setAttribute("aria-pressed", String(on));
+const formatLabel = (file) => FORMAT_LABELS[file.format] || file.format.toUpperCase();
+const category = (group) =>
+  ["emoticon", "bubble", "dccon"].includes(group.variant) ? group.variant : "still";
+const inTab = (group, key) =>
+  key === "default" ? category(group) !== "dccon" : category(group) === key;
+const readable = (pose) => pose.replace(/_+/g, " ").trim() || pose;
+const normalize = (text) => text.normalize("NFC").toLowerCase().replace(/_+/g, " ");
+function bytes(size) {
+  return size < 1048576 ? `${Math.max(1, Math.round(size / 1024))} KB`
+    : `${(size / 1048576).toFixed(1)} MB`;
+}
+function facts(file) {
+  const parts = [`${file.width}×${file.height}`, bytes(file.size_bytes)];
+  if (file.frames > 1) parts.splice(1, 0, `${file.frames}프레임`);
+  return parts.map((part) => el("span", "", part));
+}
+function setDownload(link, file) {
+  link.href = file.url;
+  link.download = file.name;
+}
+
+function makeGroups() {
+  const result = [];
+  for (const file of state.character ? state.character.exports : []) {
+    let group = state.mode === "all" ? null : result.find((g) => g.pose === file.pose
+      && g.variant === file.variant && !g.files.some((f) => f.format === file.format));
+    if (!group) {
+      group = { pose: file.pose, variant: file.variant, files: [], selected: 0 };
+      result.push(group);
+    }
+    group.files.push(file);
+  }
+  for (const group of result) {
+    for (const format of FALLBACK[state.mode]) {
+      const index = group.files.findIndex((file) => file.format === format);
+      if (index >= 0) { group.selected = index; break; }
+    }
+  }
+  return result;
+}
+
+function formatButtons(group, onSelect) {
+  return group.files.map((file, index) => button(formatLabel(file), () => {
+    group.selected = index;
+    onSelect();
+  }));
+}
+
+function makeStage(items, index, master) {
+  const stage = button("", () => openBox(items, index, master));
+  stage.className = "stage";
+  const image = el("img");
+  image.loading = "lazy";
+  image.decoding = "async";
+  stage.append(image);
+  return [stage, image];
+}
+function showFile(file, node, stage, image, download) {
+  image.width = file.width;  // reserves the space before the image has loaded
+  image.height = file.height;
+  image.src = file.url;
+  image.alt = file.name;
+  stage.setAttribute("aria-label", `${file.name} 크게 보기`);
+  node.title = file.name;
+  setDownload(download, file);
+}
+
+function card(group, items, index) {
+  const node = el("article", "card");
+  const [stage, image] = makeStage(items, index, false);
+  // Emoticons are the norm, and a tab with a single variant needs no labels.
+  const variant = category(group);
+  if (state.variant === "default" && variant !== "emoticon") {
+    stage.append(el("span", "badge", VARIANTS.find(([key]) => key === variant)[1]));
+  }
+  const info = el("div", "info");
+  const size = el("span", "muted");
+  const heading = el("div", "line");
+  heading.append(el("h3", "", readable(group.pose)), size);
+  const toggles = formatButtons(group, () => group.update());
+  const formats = toggles.length > 1 ? el("div", "formats")
+    : el("span", "format", formatLabel(group.files[0]));
+  if (toggles.length > 1) {
+    formats.append(...toggles);
+    formats.setAttribute("role", "group");
+    formats.setAttribute("aria-label", "포맷");
+  }
+  const download = el("a", "save", "저장");
+  const actions = el("div", "line");
+  actions.append(formats, download);
+  info.append(heading, actions);
+  node.append(stage, info);
+  group.update = () => {
+    const file = group.files[group.selected];
+    showFile(file, node, stage, image, download);
+    download.setAttribute("aria-label", `${file.name} 저장`);
+    size.textContent = bytes(file.size_bytes);
+    toggles.forEach((toggle, i) => press(toggle, i === group.selected));
+  };
+  group.update();
+  return node;
+}
+
+function emptyState(found) {
+  const node = el("div", "empty");
+  node.append(el("p", "", state.query.trim() ? "검색 결과가 없습니다."
+    : "표시할 이미지가 없습니다."));
+  for (const key of ["default", "dccon"]) {
+    const count = found.filter((group) => inTab(group, key)).length;
+    if (key === state.variant || !count) continue;
+    const [, label, tab] = variantButtons.find(([name]) => name === key);
+    const action = button(`${label} 탭에서 ${count}개 보기`, () => {
+      tab.click();
+      tab.focus();
+    });
+    action.className = "cta";
+    node.append(action);
+    break;
+  }
+  return node;
+}
+
+function renderExports() {
+  const query = normalize(state.query.trim());
+  const found = groups.filter((group) => !query || normalize(group.pose).includes(query)
+    || group.files.some((file) => normalize(file.name).includes(query)));
+  for (const [key, label, node] of variantButtons) {
+    const count = found.filter((group) => inTab(group, key)).length;
+    node.replaceChildren(label, " ", el("span", "count", count));
+    press(node, key === state.variant);
+  }
+  for (const [key, , node] of modeButtons) press(node, key === state.mode);
+  const items = found.filter((group) => inTab(group, state.variant));
+  $("exports").replaceChildren(...items.map((group, i) => card(group, items, i)));
+  if (!items.length) $("exports").append(emptyState(found));
+}
+
+function masterCard(group, items, index) {
+  const file = group.files[0];
+  const node = el("article", "master");
+  const [stage, image] = makeStage(items, index, true);
+  const info = el("div", "info");
+  const label = el("div");
+  const number = items.length > 1 ? ` ${index + 1}` : "";
+  const meta = el("p", "muted facts");
+  meta.append(...facts(file));
+  label.append(el("h2", "", `${state.character.display_name} 마스터 시트${number}`), meta);
+  const download = el("a", "cta");
+  download.append(el("span", "wide", "원본 저장"),
+    el("span", "narrow", `${formatLabel(file)} 저장`));
+  info.append(label, download);
+  node.append(stage, info);
+  showFile(file, node, stage, image, download);
+  return node;
+}
+
+function renderCharacter() {
+  tabButtons.forEach((node, i) => press(node, DATA.characters[i] === state.character));
+  const files = state.character ? state.character.master : [];
+  const items = files.map((file) => ({ pose: file.name, files: [file], selected: 0 }));
+  $("master").replaceChildren(...items.map((group, i) => masterCard(group, items, i)));
+  $("master-section").hidden = !items.length;
+  groups = makeGroups();
+  renderExports();
+}
+
+function paint(scope, holder, key) {
+  scope.dataset.bg = key;
+  for (const node of holder.children) press(node, node.dataset.background === key);
+}
+const setPageBackground = (key) => paint(document.body, $("page-backgrounds"), key);
+const setBoxBackground = (key) => paint($("lightbox"), $("box-backgrounds"), key);
+
+function renderBox() {
+  const group = box.items[box.index];
+  const file = group.files[group.selected];
+  const image = $("box-image");
+  image.src = file.url;
+  image.alt = file.name;
+  // Enlarge small emoticons, but not until they turn blurry.
+  image.style.maxWidth = `${file.width * 2}px`;
+  image.style.maxHeight = `${file.height * 2}px`;
+  $("box-name").textContent = file.name;
+  $("box-position").textContent = box.items.length > 1
+    ? `${box.index + 1} / ${box.items.length}` : "";
+  $("box-meta").replaceChildren(...facts(file));
+  setDownload($("box-download"), file);
+  [...$("box-formats").children].forEach((toggle, i) => press(toggle, i === group.selected));
+}
+function showBox(index) {
+  box.index = (index + box.items.length) % box.items.length;
+  const group = box.items[box.index];
+  const toggles = formatButtons(group, () => { group.update(); renderBox(); });
+  $("box-formats").replaceChildren(...toggles);
+  $("box-formats").hidden = toggles.length < 2;
+  $("prev").hidden = $("next").hidden = box.items.length < 2;
+  renderBox();
+}
+function openBox(items, index, master) {
+  box = { items, index, master };
+  setBoxBackground(master ? "white" : document.body.dataset.bg);
+  showBox(index);
+  $("lightbox").showModal();
+}
+
+function addSwatches(holder, onSelect) {
+  for (const [key, label] of BACKGROUNDS) {
+    const node = button("", () => onSelect(key));
+    node.dataset.background = key;
+    node.title = label;
+    node.setAttribute("aria-label", label);
+    holder.append(node);
+  }
+}
+addSwatches($("page-backgrounds"), setPageBackground);
+addSwatches($("box-backgrounds"), (key) => {
+  setBoxBackground(key);
+  if (!box.master) setPageBackground(key);
+});
+const variantButtons = VARIANTS.map(([key, label]) => [key, label, button(label, () => {
+  state.variant = key;
+  renderExports();
+})]);
+$("variants").append(...variantButtons.map(([, , node]) => node));
+$("variants").lastChild.before(el("span", "divider"));
+const modeButtons = MODES.map(([key, label]) => [key, label, button(label, () => {
+  state.mode = key;
+  groups = makeGroups();
+  renderExports();
+})]);
+$("modes").append(...modeButtons.map(([, , node]) => node));
+const tabButtons = DATA.characters.map((character) =>
+  button(character.display_name, () => {
+    state.character = character;
+    renderCharacter();
+  }));
+$("tabs").append(...tabButtons);
+$("summary").textContent = `캐릭터 ${DATA.characters.length}명`;
+$("search").addEventListener("input", (event) => {
+  state.query = event.target.value;
+  renderExports();
+});
+$("close").addEventListener("click", () => $("lightbox").close());
+$("prev").addEventListener("click", () => showBox(box.index - 1));
+$("next").addEventListener("click", () => showBox(box.index + 1));
+$("lightbox").addEventListener("click", (event) => {
+  if (event.target === $("lightbox")) $("lightbox").close();
+});
+document.addEventListener("keydown", (event) => {
+  if (!$("lightbox").open) return;
+  if (event.key === "Escape") $("lightbox").close();
+  else if (event.key === "ArrowLeft") showBox(box.index - 1);
+  else if (event.key === "ArrowRight") showBox(box.index + 1);
+  else return;
+  event.preventDefault();
+});
+setPageBackground("checker");
+renderCharacter();
+</script>
+</body>
+</html>
