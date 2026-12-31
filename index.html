@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="charforge playbook">
+<title>CharForge Playbook</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #F6F7F9; --surface: #FFFFFF; --ink: #1D2330; --muted: #606B7D; --line: #DDE3EC;
+  --accent: #2E5BFF; --tint: #EEF2FF;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas);
+  font: 15px/1.5 "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
+    system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+body:has(dialog[open]) { overflow: hidden; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); font-size: 13px; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+button, .save, .cta {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  text-decoration: none; white-space: nowrap; background: none; border: 0; border-radius: 6px;
+}
+button:hover { color: var(--ink); }
+button[aria-pressed=true] { color: var(--accent); background: var(--tint); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.save { color: var(--accent); padding: 4px 2px; }
+.save:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cta { display: inline-block; padding: 9px 18px; color: #fff; background: var(--accent); }
+.cta:hover { color: #fff; background: #2049DB; }
+
+/* Header band */
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 28px; }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center;
+  gap: 0 10px; max-width: 100%; padding: 14px 0; }
+h1 { font-size: 20px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em;
+  overflow-wrap: anywhere; }
+#tabs { flex: 1 1 200px; display: flex; min-width: 0; overflow-x: auto; }
+#tabs button { flex: none; min-height: 44px; padding: 0 14px; font-size: 15px;
+  border-radius: 0; }
+#tabs button:focus-visible { outline-offset: -3px; }
+#tabs button[aria-pressed=true] { color: var(--ink); background: none;
+  box-shadow: inset 0 -3px var(--accent); }
+#search { align-self: center; flex: 0 1 260px; min-width: 0; margin: 10px 0; padding: 8px 12px;
+  font: inherit; color: inherit; background: var(--canvas); border: 1px solid var(--line);
+  border-radius: 6px; }
+#search::placeholder { color: var(--muted); opacity: 1; }
+main { padding-top: 24px; padding-bottom: 56px; }
+
+/* Image stages: the nearest data-bg wins, so the lightbox can differ from the page. */
+[data-bg=checker], [data-background=checker] { --stage: #fff conic-gradient(#E9EDF3 25%,
+  #fff 0 50%, #E9EDF3 0 75%, #fff 0) 0 0 / 20px 20px; }
+[data-bg=white], [data-background=white] { --stage: #FFFFFF; }
+[data-bg=dark], [data-background=dark] { --stage: #1D2330; }
+[data-bg=chat], [data-background=chat] { --stage: #B2C7D9; }
+.stage { position: relative; background: var(--stage); }
+.stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+button.stage { display: block; width: 100%; padding: 0; cursor: zoom-in; }
+
+/* Master sheet: always on white, at its natural ratio */
+#master { display: grid; gap: 16px; margin-bottom: 24px; }
+.master { max-width: 760px; background: #FFFFFF; border: 1px solid var(--line); }
+.master .stage { background: #FFFFFF; aspect-ratio: auto; border-radius: 0; }
+.master .stage img { height: auto; }
+.master .info { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border-top: 1px solid var(--line); }
+.master .info > div { min-width: 0; }
+.master h2 { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.master .cta { flex: none; padding: 5px 14px; border-radius: 99px; }
+.master .wide { display: none; }
+@media (min-width: 680px) {
+  .master { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr); }
+  .master .stage { align-self: center; }
+  .master .info { flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 18px; padding: 20px 24px; border-top: 0; border-left: 1px solid var(--line); }
+  .master h2 { margin-bottom: 4px; font-size: 18px; }
+  .master .cta { padding: 9px 18px; border-radius: 6px; }
+  .master .wide { display: inline; }
+  .master .narrow { display: none; }
+}
+
+/* World: a tab of its own for creatures that belong together. Each owns one band of color. */
+#crew { display: flex; gap: 4px; margin: 12px 0 20px; overflow-x: auto; }
+#crew button { display: flex; flex: none; align-items: center; gap: 7px; min-height: 40px;
+  padding: 0 12px 0 6px; font-size: 14px; border-radius: 99px; }
+#crew button:first-child { padding: 0 14px; }
+#crew img { width: 30px; height: 30px; object-fit: contain; }
+#world { display: grid; gap: 44px; }
+#world h2 { font-size: 22px; font-weight: 800; line-height: 1.35; letter-spacing: -.02em; }
+#world h3 { font-size: 16px; line-height: 1.4; }
+#world p, #profile p { max-width: 62ch; font-size: 16px; line-height: 1.75; word-break: keep-all; }
+#profile .idiom p:first-child { font-weight: 700; }
+#profile .bond { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); }
+.intro { display: grid; gap: 10px; justify-items: start; }
+.intro h2 { max-width: 20ch; text-wrap: balance; font-size: clamp(26px, 5vw, 42px) !important; line-height: 1.22 !important; }
+.intro p { color: var(--muted); font-size: 16px; }
+.folds { display: grid; overflow: hidden; border-radius: 28px 28px 0 0; }
+button.fold { display: grid; grid-template-columns: 92px minmax(0, 11em) minmax(0, 1fr);
+  align-items: center; gap: 4px 16px; padding: 7px 22px; color: var(--on, var(--ink));
+  text-align: left; white-space: normal; background: var(--fold, var(--surface)); border-radius: 0; }
+button.fold:hover { color: var(--on, var(--ink)); }
+button.fold:not([disabled]):hover .face { transform: rotate(-4deg) scale(1.07); }
+button.fold[disabled] { cursor: default; }
+button.fold:focus-visible { outline: 3px solid var(--on, var(--ink)); outline-offset: -5px; }
+.face { display: grid; place-items: center; width: 84px; height: 84px; background: #fff;
+  border-radius: 50%; }
+.face img { width: 74px; height: 74px; object-fit: contain; }
+.fold b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+.fold .about { font-size: 16px; font-weight: 600; line-height: 1.4; word-break: keep-all; }
+.fold small { display: block; font-size: 13px; font-weight: 500; }
+.cover { display: grid; gap: 28px; }
+.chapter, .chapter .body { display: grid; gap: 14px; }
+.body > img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.item { display: grid; align-content: start; gap: 5px; padding: 14px 16px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--fold, var(--line));
+  border-radius: 4px 4px 12px 12px; }
+.item > img { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+.pair { display: flex; }
+.pair img { width: 76px; height: 76px; object-fit: contain; }
+.pair img + img { margin-left: 4px; }
+#profile { display: grid; gap: 16px; margin-bottom: 24px; padding: 20px 24px 22px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 8px solid var(--fold, var(--line)); }
+#profile h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+#profile q { font-size: 17px; font-weight: 700; quotes: "“" "”"; }
+#profile dl { display: grid; grid-template-columns: max-content minmax(0, 62ch); gap: 12px 20px; margin: 0; }
+#profile dt { color: var(--muted); font-size: 13px; font-weight: 700; line-height: 28px; }
+#profile dd { margin: 0; }
+#profile dd p + p { margin-top: 4px; }
+@media (max-width: 679px) {
+  #world { gap: 34px; }
+  button.fold { grid-template-columns: 64px minmax(0, 1fr); padding: 6px 14px; gap: 0 12px; }
+  .face { grid-row: 1 / 3; width: 60px; height: 60px; }
+  .face img { width: 52px; height: 52px; }
+  .fold b { align-self: end; font-size: 17px; }
+  .fold .about { align-self: start; font-size: 14px; line-height: 1.35; }
+  .fold small { display: none; }
+  #profile { padding: 14px 14px 16px; }
+  #profile dl { grid-template-columns: 1fr; gap: 0; }
+  #profile dd { margin-bottom: 8px; }
+}
+@media (min-width: 960px) {
+  .cover { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; }
+  .chapter { grid-template-columns: 190px minmax(0, 1fr); gap: 32px; padding-top: 28px;
+    border-top: 1px solid var(--line); }
+  button.fold { grid-template-columns: 92px 5.5em minmax(0, 1fr); }
+}
+
+/* Toolbar and sticker sheet read as one piece of paper */
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 6px 20px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--line); }
+#variants, #modes, .formats, .swatches { display: flex; align-items: center; }
+#variants { flex-wrap: wrap; gap: 2px; }
+#variants button { min-height: 36px; padding: 0 11px; font-size: 14px; }
+#variants .count { margin-left: 5px; font-size: 12px; font-weight: 500; }
+.divider { width: 1px; height: 18px; margin: 0 7px; background: var(--line); }
+.tools { display: flex; align-items: center; gap: 14px; }
+#modes { padding: 2px; border: 1px solid var(--line); border-radius: 8px; }
+#modes button { min-height: 28px; padding: 0 10px; }
+.swatches button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border-radius: 50%; }
+.swatches button::before { content: ""; width: 20px; height: 20px; background: var(--stage);
+  border: 1px solid #B9C3D1; border-radius: 50%; }
+.swatches button[aria-pressed=true] { background: none; }
+.swatches button[aria-pressed=true]::before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+
+#exports { display: grid; gap: 1px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-top: 0; }
+.card { display: flex; flex-direction: column; min-width: 0; padding: 10px;
+  outline: 1px solid var(--line); }
+.card .stage { aspect-ratio: 1; }
+.card .stage img { position: absolute; inset: 0; padding: 6px; }
+.badge { position: absolute; top: 6px; left: 6px; padding: 1px 7px; font-size: 11px;
+  color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.card .line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.card .line:first-child { margin: 8px 2px 2px; }
+.card .line:last-child { align-items: center; margin: auto 2px 0 0; }
+.card h3 { min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.card .muted { flex: none; font-size: 12px; }
+.card .info { display: flex; flex: 1; flex-direction: column; }
+.formats button, .format { min-height: 28px; padding: 0 7px; font-size: 12px; }
+.format { padding: 0 2px; color: var(--muted); font-weight: 600; line-height: 28px; }
+.empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 14px;
+  padding: 56px 16px; color: var(--muted); text-align: center; }
+
+/* Lightbox */
+dialog { width: min(920px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  padding: 0; color: inherit; background: var(--surface); border: 0; border-radius: 8px; }
+dialog::backdrop { background: rgba(29, 35, 48, .72); }
+.box-bar { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; }
+#box-name { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+#close { flex: none; width: 40px; height: 40px; font-size: 16px; }
+dialog .stage { display: flex; align-items: center; justify-content: center; padding: 14px;
+  height: min(62vh, 640px); border: solid var(--line); border-width: 1px 0; }
+.nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 40px; margin-top: -20px;
+  color: var(--ink); font-size: 20px; line-height: 1; background: #fff;
+  border: 1px solid var(--line); border-radius: 50%; }
+.nav:hover { color: var(--accent); }
+#prev { left: 12px; } #next { right: 12px; }
+.panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 20px; padding: 12px 18px 14px; }
+@media (max-width: 679px) {
+  .wrap { padding: 0 12px; }
+  header .wrap { gap: 0 12px; }
+  .title { padding: 10px 0 4px; }
+  #tabs { order: 1; flex-basis: 100%; }
+  #search { flex: 1 1 200px; margin: 6px 0; font-size: 16px; }
+  main { padding-top: 12px; padding-bottom: 40px; }
+  #master { margin-bottom: 12px; }
+  .toolbar { padding: 6px; }
+  #variants { gap: 0; }
+  #variants button { padding: 0 5px; font-size: 13px; }
+  #variants .count { margin-left: 0; font-size: 11px; }
+  .divider { margin: 0 3px; }
+  .tools { flex: 1; justify-content: space-between; }
+  #exports { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 6px; }
+  .panel { padding: 10px 12px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, .cta { transition: color .12s, background-color .12s, box-shadow .12s; }
+  dialog[open] { animation: open .16s ease-out; }
+  @keyframes open { from { opacity: 0; transform: translateY(8px); } }
+}
+</style>
+</head>
+<body data-bg="checker">
+<header>
+  <div class="wrap">
+    <div class="title"><h1>CharForge Playbook</h1><p class="muted" id="summary"></p></div>
+    <nav id="tabs" aria-label="캐릭터"></nav>
+    <input type="search" id="search" placeholder="포즈·파일명 검색" aria-label="포즈·파일명 검색">
+  </div>
+</header>
+<main class="wrap">
+  <noscript><p>이 페이지를 보려면 JavaScript가 필요합니다.</p></noscript>
+  <nav id="crew" aria-label="식구" hidden></nav>
+  <article id="world" hidden></article>
+  <section id="profile" aria-label="소개" hidden></section>
+  <section id="master-section" aria-label="마스터 시트"><div id="master"></div></section>
+  <section id="export-section" aria-label="이모티콘과 스티커">
+    <div class="toolbar">
+      <div id="variants" role="group" aria-label="종류"></div>
+      <div class="tools">
+        <div class="swatches" id="page-backgrounds" role="group" aria-label="배경"></div>
+        <div id="modes" role="group" aria-label="포맷"></div>
+      </div>
+    </div>
+    <div id="exports"></div>
+  </section>
+</main>
+<dialog id="lightbox" aria-labelledby="box-name" data-bg="checker">
+  <div class="box-bar">
+    <h2 id="box-name"></h2>
+    <span class="muted" id="box-position"></span>
+    <button type="button" id="close" aria-label="닫기">✕</button>
+  </div>
+  <div class="stage">
+    <button type="button" class="nav" id="prev" aria-label="이전">‹</button>
+    <img id="box-image" alt="">
+    <button type="button" class="nav" id="next" aria-label="다음">›</button>
+  </div>
+  <div class="panel">
+    <p class="muted facts" id="box-meta"></p>
+    <div class="row">
+      <div class="swatches" id="box-backgrounds" role="group" aria-label="배경"></div>
+      <div class="formats" id="box-formats" role="group" aria-label="포맷"></div>
+      <a class="cta" id="box-download">다운로드</a>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="data">{"characters":[{"id":"baeguri","display_name":"배구리","master":[{"name":"baeguri_master_sheet.png","url":"assets/baeguri/master/baeguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":171729,"format":"png"}],"exports":[{"name":"baeguri_flat_dccon.gif","url":"assets/baeguri/exports/baeguri_flat_dccon.gif","width":200,"height":200,"frames":19,"size_bytes":180079,"format":"gif","pose":"flat","variant":"dccon"},{"name":"baeguri_flat_emoticon.gif","url":"assets/baeguri/exports/baeguri_flat_emoticon.gif","width":360,"height":360,"frames":19,"size_bytes":434908,"format":"gif","pose":"flat","variant":"emoticon"},{"name":"baeguri_flat_emoticon.webp","url":"assets/baeguri/exports/baeguri_flat_emoticon.webp","width":360,"height":360,"frames":19,"size_bytes":311240,"format":"webp","pose":"flat","variant":"emoticon"},{"name":"baeguri_full_dccon.gif","url":"assets/baeguri/exports/baeguri_full_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":316869,"format":"gif","pose":"full","variant":"dccon"},{"name":"baeguri_full_emoticon.gif","url":"assets/baeguri/exports/baeguri_full_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":647552,"format":"gif","pose":"full","variant":"emoticon"},{"name":"baeguri_full_emoticon.webp","url":"assets/baeguri/exports/baeguri_full_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":747522,"format":"webp","pose":"full","variant":"emoticon"}]},{"id":"chakguri","display_name":"착구리","master":[{"name":"chakguri_master_sheet.png","url":"assets/chakguri/master/chakguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":575691,"format":"png"}],"exports":[{"name":"chakguri_fivemin_dccon.gif","url":"assets/chakguri/exports/chakguri_fivemin_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":201058,"format":"gif","pose":"fivemin","variant":"dccon"},{"name":"chakguri_fivemin_emoticon.gif","url":"assets/chakguri/exports/chakguri_fivemin_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":375038,"format":"gif","pose":"fivemin","variant":"emoticon"},{"name":"chakguri_fivemin_emoticon.webp","url":"assets/chakguri/exports/chakguri_fivemin_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":431344,"format":"webp","pose":"fivemin","variant":"emoticon"}]},{"id":"haguri","display_name":"하구리","master":[{"name":"haguri_master_sheet.png","url":"assets/haguri/master/haguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":638480,"format":"png"}],"exports":[{"name":"haguri_feast_dccon.gif","url":"assets/haguri/exports/haguri_feast_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":328680,"format":"gif","pose":"feast","variant":"dccon"},{"name":"haguri_feast_emoticon.gif","url":"assets/haguri/exports/haguri_feast_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":762928,"format":"gif","pose":"feast","variant":"emoticon"},{"name":"haguri_feast_emoticon.webp","url":"assets/haguri/exports/haguri_feast_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":823684,"format":"webp","pose":"feast","variant":"emoticon"}]},{"id":"hamguri","display_name":"함구리","master":[{"name":"hamguri_master_sheet.png","url":"assets/hamguri/master/hamguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":728906,"format":"png"}],"exports":[{"name":"hamguri_burst_dccon.gif","url":"assets/hamguri/exports/hamguri_burst_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":185426,"format":"gif","pose":"burst","variant":"dccon"},{"name":"hamguri_burst_emoticon.gif","url":"assets/hamguri/exports/hamguri_burst_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":369972,"format":"gif","pose":"burst","variant":"emoticon"},{"name":"hamguri_burst_emoticon.webp","url":"assets/hamguri/exports/hamguri_burst_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":559758,"format":"webp","pose":"burst","variant":"emoticon"},{"name":"hamguri_shh_dccon.gif","url":"assets/hamguri/exports/hamguri_shh_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":327953,"format":"gif","pose":"shh","variant":"dccon"},{"name":"hamguri_shh_emoticon.gif","url":"assets/hamguri/exports/hamguri_shh_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":605648,"format":"gif","pose":"shh","variant":"emoticon"},{"name":"hamguri_shh_emoticon.webp","url":"assets/hamguri/exports/hamguri_shh_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":765406,"format":"webp","pose":"shh","variant":"emoticon"}]},{"id":"hayoon","display_name":"하윤","master":[{"name":"hayoon_master_sheet.png","url":"assets/hayoon/master/hayoon_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":920780,"format":"png"},{"name":"hayoon_ponytail_master_sheet.png","url":"assets/hayoon/master/hayoon_ponytail_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":885824,"format":"png"}],"exports":[{"name":"hayoon_bread_bubble.gif","url":"assets/hayoon/exports/hayoon_bread_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":156494,"format":"gif","pose":"bread","variant":"bubble"},{"name":"hayoon_bread_bubble.webp","url":"assets/hayoon/exports/hayoon_bread_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":99758,"format":"webp","pose":"bread","variant":"bubble"},{"name":"hayoon_bread_bubble_512.png","url":"assets/hayoon/exports/hayoon_bread_bubble_512.png","width":512,"height":553,"frames":1,"size_bytes":222802,"format":"png","pose":"bread","variant":"bubble_512"},{"name":"hayoon_bread_dccon.gif","url":"assets/hayoon/exports/hayoon_bread_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":65434,"format":"gif","pose":"bread","variant":"dccon"},{"name":"hayoon_bread_emoticon.gif","url":"assets/hayoon/exports/hayoon_bread_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":146091,"format":"gif","pose":"bread","variant":"emoticon"},{"name":"hayoon_bread_emoticon.webp","url":"assets/hayoon/exports/hayoon_bread_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":92068,"format":"webp","pose":"bread","variant":"emoticon"},{"name":"hayoon_bread_sticker_512.png","url":"assets/hayoon/exports/hayoon_bread_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":210169,"format":"png","pose":"bread","variant":"sticker_512"},{"name":"hayoon_cat_loaf_dccon.gif","url":"assets/hayoon/exports/hayoon_cat_loaf_dccon.gif","width":200,"height":200,"frames":5,"size_bytes":105151,"format":"gif","pose":"cat_loaf","variant":"dccon"},{"name":"hayoon_cat_loaf_emoticon.gif","url":"assets/hayoon/exports/hayoon_cat_loaf_emoticon.gif","width":360,"height":360,"frames":5,"size_bytes":255819,"format":"gif","pose":"cat_loaf","variant":"emoticon"},{"name":"hayoon_cat_loaf_emoticon.webp","url":"assets/hayoon/exports/hayoon_cat_loaf_emoticon.webp","width":360,"height":360,"frames":5,"size_bytes":160406,"format":"webp","pose":"cat_loaf","variant":"emoticon"},{"name":"hayoon_cat_loaf_sticker_512.png","url":"assets/hayoon/exports/hayoon_cat_loaf_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":282815,"format":"png","pose":"cat_loaf","variant":"sticker_512"},{"name":"hayoon_catdance_dccon.gif","url":"assets/hayoon/exports/hayoon_catdance_dccon.gif","width":200,"height":200,"frames":20,"size_bytes":304349,"format":"gif","pose":"catdance","variant":"dccon"},{"name":"hayoon_catdance_emoticon.gif","url":"assets/hayoon/exports/hayoon_catdance_emoticon.gif","width":360,"height":360,"frames":20,"size_bytes":769222,"format":"gif","pose":"catdance","variant":"emoticon"},{"name":"hayoon_catdance_emoticon.webp","url":"assets/hayoon/exports/hayoon_catdance_emoticon.webp","width":360,"height":360,"frames":20,"size_bytes":653972,"format":"webp","pose":"catdance","variant":"emoticon"},{"name":"hayoon_catsway_dccon.gif","url":"assets/hayoon/exports/hayoon_catsway_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":180684,"format":"gif","pose":"catsway","variant":"dccon"},{"name":"hayoon_catsway_emoticon.gif","url":"assets/hayoon/exports/hayoon_catsway_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":444420,"format":"gif","pose":"catsway","variant":"emoticon"},{"name":"hayoon_catsway_emoticon.webp","url":"assets/hayoon/exports/hayoon_catsway_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":366044,"format":"webp","pose":"catsway","variant":"emoticon"},{"name":"hayoon_cheekv_bubble.gif","url":"assets/hayoon/exports/hayoon_cheekv_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":92917,"format":"gif","pose":"cheekv","variant":"bubble"},{"name":"hayoon_cheekv_bubble.webp","url":"assets/hayoon/exports/hayoon_cheekv_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":66840,"format":"webp","pose":"cheekv","variant":"bubble"},{"name":"hayoon_cheekv_dccon.gif","url":"assets/hayoon/exports/hayoon_cheekv_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":40410,"format":"gif","pose":"cheekv","variant":"dccon"},{"name":"hayoon_cheekv_emoticon.gif","url":"assets/hayoon/exports/hayoon_cheekv_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":158231,"format":"gif","pose":"cheekv","variant":"emoticon"},{"name":"hayoon_cheekv_emoticon.webp","url":"assets/hayoon/exports/hayoon_cheekv_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":101782,"format":"webp","pose":"cheekv","variant":"emoticon"},{"name":"hayoon_cheer_bubble.gif","url":"assets/hayoon/exports/hayoon_cheer_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":92882,"format":"gif","pose":"cheer","variant":"bubble"},{"name":"hayoon_cheer_bubble.webp","url":"assets/hayoon/exports/hayoon_cheer_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":65818,"format":"webp","pose":"cheer","variant":"bubble"},{"name":"hayoon_cheer_dccon.gif","url":"assets/hayoon/exports/hayoon_cheer_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":39929,"format":"gif","pose":"cheer","variant":"dccon"},{"name":"hayoon_cheer_emoticon.gif","url":"assets/hayoon/exports/hayoon_cheer_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":152300,"format":"gif","pose":"cheer","variant":"emoticon"},{"name":"hayoon_cheer_emoticon.webp","url":"assets/hayoon/exports/hayoon_cheer_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":101360,"format":"webp","pose":"cheer","variant":"emoticon"},{"name":"hayoon_chicken_dccon.gif","url":"assets/hayoon/exports/hayoon_chicken_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":61247,"format":"gif","pose":"chicken","variant":"dccon"},{"name":"hayoon_chicken_emoticon.gif","url":"assets/hayoon/exports/hayoon_chicken_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":153566,"format":"gif","pose":"chicken","variant":"emoticon"},{"name":"hayoon_chicken_emoticon.webp","url":"assets/hayoon/exports/hayoon_chicken_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":105748,"format":"webp","pose":"chicken","variant":"emoticon"},{"name":"hayoon_chicken_full_dccon.gif","url":"assets/hayoon/exports/hayoon_chicken_full_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":61866,"format":"gif","pose":"chicken_full","variant":"dccon"},{"name":"hayoon_chicken_full_emoticon.gif","url":"assets/hayoon/exports/hayoon_chicken_full_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":154734,"format":"gif","pose":"chicken_full","variant":"emoticon"},{"name":"hayoon_chicken_full_emoticon.webp","url":"assets/hayoon/exports/hayoon_chicken_full_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":111826,"format":"webp","pose":"chicken_full","variant":"emoticon"},{"name":"hayoon_deadpandance_dccon.gif","url":"assets/hayoon/exports/hayoon_deadpandance_dccon.gif","width":200,"height":200,"frames":18,"size_bytes":269108,"format":"gif","pose":"deadpandance","variant":"dccon"},{"name":"hayoon_deadpandance_emoticon.gif","url":"assets/hayoon/exports/hayoon_deadpandance_emoticon.gif","width":360,"height":360,"frames":18,"size_bytes":668327,"format":"gif","pose":"deadpandance","variant":"emoticon"},{"name":"hayoon_deadpandance_emoticon.webp","url":"assets/hayoon/exports/hayoon_deadpandance_emoticon.webp","width":360,"height":360,"frames":18,"size_bytes":445212,"format":"webp","pose":"deadpandance","variant":"emoticon"},{"name":"hayoon_glam_bubble.gif","url":"assets/hayoon/exports/hayoon_glam_bubble.gif","width":360,"height":360,"frames":12,"size_bytes":188550,"format":"gif","pose":"glam","variant":"bubble"},{"name":"hayoon_glam_bubble.webp","url":"assets/hayoon/exports/hayoon_glam_bubble.webp","width":360,"height":360,"frames":12,"size_bytes":160928,"format":"webp","pose":"glam","variant":"bubble"},{"name":"hayoon_glam_dccon.gif","url":"assets/hayoon/exports/hayoon_glam_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":81499,"format":"gif","pose":"glam","variant":"dccon"},{"name":"hayoon_glam_emoticon.gif","url":"assets/hayoon/exports/hayoon_glam_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":308668,"format":"gif","pose":"glam","variant":"emoticon"},{"name":"hayoon_glam_emoticon.webp","url":"assets/hayoon/exports/hayoon_glam_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":243842,"format":"webp","pose":"glam","variant":"emoticon"},{"name":"hayoon_hawawa_bubble.gif","url":"assets/hayoon/exports/hayoon_hawawa_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":81029,"format":"gif","pose":"hawawa","variant":"bubble"},{"name":"hayoon_hawawa_bubble.webp","url":"assets/hayoon/exports/hayoon_hawawa_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":59364,"format":"webp","pose":"hawawa","variant":"bubble"},{"name":"hayoon_hawawa_dccon.gif","url":"assets/hayoon/exports/hayoon_hawawa_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":34907,"format":"gif","pose":"hawawa","variant":"dccon"},{"name":"hayoon_hawawa_emoticon.gif","url":"assets/hayoon/exports/hayoon_hawawa_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":135872,"format":"gif","pose":"hawawa","variant":"emoticon"},{"name":"hayoon_hawawa_emoticon.webp","url":"assets/hayoon/exports/hayoon_hawawa_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":89952,"format":"webp","pose":"hawawa","variant":"emoticon"},{"name":"hayoon_heart_bubble.gif","url":"assets/hayoon/exports/hayoon_heart_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":84015,"format":"gif","pose":"heart","variant":"bubble"},{"name":"hayoon_heart_bubble.webp","url":"assets/hayoon/exports/hayoon_heart_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":58102,"format":"webp","pose":"heart","variant":"bubble"},{"name":"hayoon_heart_dccon.gif","url":"assets/hayoon/exports/hayoon_heart_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36765,"format":"gif","pose":"heart","variant":"dccon"},{"name":"hayoon_heart_emoticon.gif","url":"assets/hayoon/exports/hayoon_heart_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":139556,"format":"gif","pose":"heart","variant":"emoticon"},{"name":"hayoon_heart_emoticon.webp","url":"assets/hayoon/exports/hayoon_heart_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":88362,"format":"webp","pose":"heart","variant":"emoticon"},{"name":"hayoon_hipdance_dccon.gif","url":"assets/hayoon/exports/hayoon_hipdance_dccon.gif","width":200,"height":200,"frames":64,"size_bytes":915538,"format":"gif","pose":"hipdance","variant":"dccon"},{"name":"hayoon_hipdance_emoticon.gif","url":"assets/hayoon/exports/hayoon_hipdance_emoticon.gif","width":360,"height":360,"frames":64,"size_bytes":2009711,"format":"gif","pose":"hipdance","variant":"emoticon"},{"name":"hayoon_hipdance_emoticon.webp","url":"assets/hayoon/exports/hayoon_hipdance_emoticon.webp","width":360,"height":360,"frames":64,"size_bytes":1492588,"format":"webp","pose":"hipdance","variant":"emoticon"},{"name":"hayoon_hoeeng_bubble.gif","url":"assets/hayoon/exports/hayoon_hoeeng_bubble.gif","width":360,"height":360,"frames":12,"size_bytes":240880,"format":"gif","pose":"hoeeng","variant":"bubble"},{"name":"hayoon_hoeeng_bubble.webp","url":"assets/hayoon/exports/hayoon_hoeeng_bubble.webp","width":360,"height":360,"frames":12,"size_bytes":178638,"format":"webp","pose":"hoeeng","variant":"bubble"},{"name":"hayoon_hoeeng_dccon.gif","url":"assets/hayoon/exports/hayoon_hoeeng_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":105521,"format":"gif","pose":"hoeeng","variant":"dccon"},{"name":"hayoon_hoeeng_emoticon.gif","url":"assets/hayoon/exports/hayoon_hoeeng_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":413063,"format":"gif","pose":"hoeeng","variant":"emoticon"},{"name":"hayoon_hoeeng_emoticon.webp","url":"assets/hayoon/exports/hayoon_hoeeng_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":269116,"format":"webp","pose":"hoeeng","variant":"emoticon"},{"name":"hayoon_hungry_bubble.gif","url":"assets/hayoon/exports/hayoon_hungry_bubble.gif","width":360,"height":360,"frames":8,"size_bytes":203257,"format":"gif","pose":"hungry","variant":"bubble"},{"name":"hayoon_hungry_bubble.webp","url":"assets/hayoon/exports/hayoon_hungry_bubble.webp","width":360,"height":360,"frames":8,"size_bytes":141294,"format":"webp","pose":"hungry","variant":"bubble"},{"name":"hayoon_hungry_dccon.gif","url":"assets/hayoon/exports/hayoon_hungry_dccon.gif","width":200,"height":200,"frames":8,"size_bytes":86386,"format":"gif","pose":"hungry","variant":"dccon"},{"name":"hayoon_hungry_emoticon.gif","url":"assets/hayoon/exports/hayoon_hungry_emoticon.gif","width":360,"height":360,"frames":8,"size_bytes":348906,"format":"gif","pose":"hungry","variant":"emoticon"},{"name":"hayoon_hungry_emoticon.webp","url":"assets/hayoon/exports/hayoon_hungry_emoticon.webp","width":360,"height":360,"frames":8,"size_bytes":214046,"format":"webp","pose":"hungry","variant":"emoticon"},{"name":"hayoon_kiss_bubble.gif","url":"assets/hayoon/exports/hayoon_kiss_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":87087,"format":"gif","pose":"kiss","variant":"bubble"},{"name":"hayoon_kiss_bubble.webp","url":"assets/hayoon/exports/hayoon_kiss_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":64590,"format":"webp","pose":"kiss","variant":"bubble"},{"name":"hayoon_kiss_dccon.gif","url":"assets/hayoon/exports/hayoon_kiss_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36850,"format":"gif","pose":"kiss","variant":"dccon"},{"name":"hayoon_kiss_emoticon.gif","url":"assets/hayoon/exports/hayoon_kiss_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":144562,"format":"gif","pose":"kiss","variant":"emoticon"},{"name":"hayoon_kiss_emoticon.webp","url":"assets/hayoon/exports/hayoon_kiss_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99864,"format":"webp","pose":"kiss","variant":"emoticon"},{"name":"hayoon_kyaa_bubble.gif","url":"assets/hayoon/exports/hayoon_kyaa_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":94177,"format":"gif","pose":"kyaa","variant":"bubble"},{"name":"hayoon_kyaa_bubble.webp","url":"assets/hayoon/exports/hayoon_kyaa_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":65408,"format":"webp","pose":"kyaa","variant":"bubble"},{"name":"hayoon_kyaa_dccon.gif","url":"assets/hayoon/exports/hayoon_kyaa_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":40003,"format":"gif","pose":"kyaa","variant":"dccon"},{"name":"hayoon_kyaa_emoticon.gif","url":"assets/hayoon/exports/hayoon_kyaa_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":154223,"format":"gif","pose":"kyaa","variant":"emoticon"},{"name":"hayoon_kyaa_emoticon.webp","url":"assets/hayoon/exports/hayoon_kyaa_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":100258,"format":"webp","pose":"kyaa","variant":"emoticon"},{"name":"hayoon_nyang_dccon.gif","url":"assets/hayoon/exports/hayoon_nyang_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":60176,"format":"gif","pose":"nyang","variant":"dccon"},{"name":"hayoon_nyang_emoticon.gif","url":"assets/hayoon/exports/hayoon_nyang_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":148512,"format":"gif","pose":"nyang","variant":"emoticon"},{"name":"hayoon_nyang_emoticon.webp","url":"assets/hayoon/exports/hayoon_nyang_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99322,"format":"webp","pose":"nyang","variant":"emoticon"},{"name":"hayoon_passout_dccon.gif","url":"assets/hayoon/exports/hayoon_passout_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":78036,"format":"gif","pose":"passout","variant":"dccon"},{"name":"hayoon_passout_emoticon.gif","url":"assets/hayoon/exports/hayoon_passout_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":203094,"format":"gif","pose":"passout","variant":"emoticon"},{"name":"hayoon_passout_emoticon.webp","url":"assets/hayoon/exports/hayoon_passout_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":104910,"format":"webp","pose":"passout","variant":"emoticon"},{"name":"hayoon_pout_bubble.gif","url":"assets/hayoon/exports/hayoon_pout_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":88903,"format":"gif","pose":"pout","variant":"bubble"},{"name":"hayoon_pout_bubble.webp","url":"assets/hayoon/exports/hayoon_pout_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":61514,"format":"webp","pose":"pout","variant":"bubble"},{"name":"hayoon_pout_dccon.gif","url":"assets/hayoon/exports/hayoon_pout_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":38974,"format":"gif","pose":"pout","variant":"dccon"},{"name":"hayoon_pout_emoticon.gif","url":"assets/hayoon/exports/hayoon_pout_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":144331,"format":"gif","pose":"pout","variant":"emoticon"},{"name":"hayoon_pout_emoticon.webp","url":"assets/hayoon/exports/hayoon_pout_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":95432,"format":"webp","pose":"pout","variant":"emoticon"},{"name":"hayoon_ramen_dccon.gif","url":"assets/hayoon/exports/hayoon_ramen_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":67547,"format":"gif","pose":"ramen","variant":"dccon"},{"name":"hayoon_ramen_emoticon.gif","url":"assets/hayoon/exports/hayoon_ramen_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":168934,"format":"gif","pose":"ramen","variant":"emoticon"},{"name":"hayoon_ramen_emoticon.webp","url":"assets/hayoon/exports/hayoon_ramen_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":116982,"format":"webp","pose":"ramen","variant":"emoticon"},{"name":"hayoon_ramen_sticker_512.png","url":"assets/hayoon/exports/hayoon_ramen_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":252702,"format":"png","pose":"ramen","variant":"sticker_512"},{"name":"hayoon_sit_dccon.gif","url":"assets/hayoon/exports/hayoon_sit_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":70548,"format":"gif","pose":"sit","variant":"dccon"},{"name":"hayoon_sit_emoticon.gif","url":"assets/hayoon/exports/hayoon_sit_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":177937,"format":"gif","pose":"sit","variant":"emoticon"},{"name":"hayoon_sit_emoticon.webp","url":"assets/hayoon/exports/hayoon_sit_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":102756,"format":"webp","pose":"sit","variant":"emoticon"},{"name":"hayoon_sit_sticker_512.png","url":"assets/hayoon/exports/hayoon_sit_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":230660,"format":"png","pose":"sit","variant":"sticker_512"},{"name":"hayoon_sleepy_bubble.gif","url":"assets/hayoon/exports/hayoon_sleepy_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":68671,"format":"gif","pose":"sleepy","variant":"bubble"},{"name":"hayoon_sleepy_bubble.webp","url":"assets/hayoon/exports/hayoon_sleepy_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":50844,"format":"webp","pose":"sleepy","variant":"bubble"},{"name":"hayoon_sleepy_dccon.gif","url":"assets/hayoon/exports/hayoon_sleepy_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":38303,"format":"gif","pose":"sleepy","variant":"dccon"},{"name":"hayoon_sleepy_emoticon.gif","url":"assets/hayoon/exports/hayoon_sleepy_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":149907,"format":"gif","pose":"sleepy","variant":"emoticon"},{"name":"hayoon_sleepy_emoticon.webp","url":"assets/hayoon/exports/hayoon_sleepy_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":99026,"format":"webp","pose":"sleepy","variant":"emoticon"},{"name":"hayoon_wave_bubble.gif","url":"assets/hayoon/exports/hayoon_wave_bubble.gif","width":360,"height":360,"frames":4,"size_bytes":65496,"format":"gif","pose":"wave","variant":"bubble"},{"name":"hayoon_wave_bubble.webp","url":"assets/hayoon/exports/hayoon_wave_bubble.webp","width":360,"height":360,"frames":4,"size_bytes":45360,"format":"webp","pose":"wave","variant":"bubble"},{"name":"hayoon_wave_bubble_512.png","url":"assets/hayoon/exports/hayoon_wave_bubble_512.png","width":512,"height":625,"frames":1,"size_bytes":193905,"format":"png","pose":"wave","variant":"bubble_512"},{"name":"hayoon_wave_dccon.gif","url":"assets/hayoon/exports/hayoon_wave_dccon.gif","width":200,"height":200,"frames":4,"size_bytes":36817,"format":"gif","pose":"wave","variant":"dccon"},{"name":"hayoon_wave_emoticon.gif","url":"assets/hayoon/exports/hayoon_wave_emoticon.gif","width":360,"height":360,"frames":4,"size_bytes":135346,"format":"gif","pose":"wave","variant":"emoticon"},{"name":"hayoon_wave_emoticon.webp","url":"assets/hayoon/exports/hayoon_wave_emoticon.webp","width":360,"height":360,"frames":4,"size_bytes":85584,"format":"webp","pose":"wave","variant":"emoticon"},{"name":"hayoon_wave_sticker_512.png","url":"assets/hayoon/exports/hayoon_wave_sticker_512.png","width":512,"height":512,"frames":1,"size_bytes":183590,"format":"png","pose":"wave","variant":"sticker_512"}]},{"id":"ipsilon","display_name":"입실론","master":[{"name":"ipsilon_master_sheet.png","url":"assets/ipsilon/master/ipsilon_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":901436,"format":"png"}],"exports":[{"name":"ipsilon_feast_dccon.gif","url":"assets/ipsilon/exports/ipsilon_feast_dccon.gif","width":200,"height":200,"frames":16,"size_bytes":217634,"format":"gif","pose":"feast","variant":"dccon"},{"name":"ipsilon_feast_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_feast_emoticon.gif","width":360,"height":360,"frames":16,"size_bytes":483338,"format":"gif","pose":"feast","variant":"emoticon"},{"name":"ipsilon_feast_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_feast_emoticon.webp","width":360,"height":360,"frames":16,"size_bytes":595330,"format":"webp","pose":"feast","variant":"emoticon"},{"name":"ipsilon_hide_dccon.gif","url":"assets/ipsilon/exports/ipsilon_hide_dccon.gif","width":200,"height":200,"frames":13,"size_bytes":194311,"format":"gif","pose":"hide","variant":"dccon"},{"name":"ipsilon_hide_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_hide_emoticon.gif","width":360,"height":360,"frames":13,"size_bytes":476478,"format":"gif","pose":"hide","variant":"emoticon"},{"name":"ipsilon_hide_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_hide_emoticon.webp","width":360,"height":360,"frames":13,"size_bytes":314682,"format":"webp","pose":"hide","variant":"emoticon"},{"name":"ipsilon_surprised_dccon.gif","url":"assets/ipsilon/exports/ipsilon_surprised_dccon.gif","width":200,"height":200,"frames":12,"size_bytes":138349,"format":"gif","pose":"surprised","variant":"dccon"},{"name":"ipsilon_surprised_emoticon.gif","url":"assets/ipsilon/exports/ipsilon_surprised_emoticon.gif","width":360,"height":360,"frames":12,"size_bytes":329557,"format":"gif","pose":"surprised","variant":"emoticon"},{"name":"ipsilon_surprised_emoticon.webp","url":"assets/ipsilon/exports/ipsilon_surprised_emoticon.webp","width":360,"height":360,"frames":12,"size_bytes":320922,"format":"webp","pose":"surprised","variant":"emoticon"}]},{"id":"jjangguri","display_name":"짱구리","master":[{"name":"jjangguri_master_sheet.png","url":"assets/jjangguri/master/jjangguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":198672,"format":"png"}],"exports":[{"name":"jjangguri_flop_dccon.gif","url":"assets/jjangguri/exports/jjangguri_flop_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":188005,"format":"gif","pose":"flop","variant":"dccon"},{"name":"jjangguri_flop_emoticon.gif","url":"assets/jjangguri/exports/jjangguri_flop_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":358188,"format":"gif","pose":"flop","variant":"emoticon"},{"name":"jjangguri_flop_emoticon.webp","url":"assets/jjangguri/exports/jjangguri_flop_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":530074,"format":"webp","pose":"flop","variant":"emoticon"},{"name":"jjangguri_ulla_dccon.gif","url":"assets/jjangguri/exports/jjangguri_ulla_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":203730,"format":"gif","pose":"ulla","variant":"dccon"},{"name":"jjangguri_ulla_emoticon.gif","url":"assets/jjangguri/exports/jjangguri_ulla_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":379923,"format":"gif","pose":"ulla","variant":"emoticon"},{"name":"jjangguri_ulla_emoticon.webp","url":"assets/jjangguri/exports/jjangguri_ulla_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":539172,"format":"webp","pose":"ulla","variant":"emoticon"}]},{"id":"kkamguri","display_name":"깜구리","master":[{"name":"kkamguri_master_sheet.png","url":"assets/kkamguri/master/kkamguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":605508,"format":"png"}],"exports":[{"name":"kkamguri_blank_dccon.gif","url":"assets/kkamguri/exports/kkamguri_blank_dccon.gif","width":200,"height":200,"frames":30,"size_bytes":170415,"format":"gif","pose":"blank","variant":"dccon"},{"name":"kkamguri_blank_emoticon.gif","url":"assets/kkamguri/exports/kkamguri_blank_emoticon.gif","width":360,"height":360,"frames":30,"size_bytes":302136,"format":"gif","pose":"blank","variant":"emoticon"},{"name":"kkamguri_blank_emoticon.webp","url":"assets/kkamguri/exports/kkamguri_blank_emoticon.webp","width":360,"height":360,"frames":30,"size_bytes":527304,"format":"webp","pose":"blank","variant":"emoticon"}]},{"id":"kkongguri","display_name":"꽁구리","master":[{"name":"kkongguri_master_sheet.png","url":"assets/kkongguri/master/kkongguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":686640,"format":"png"}],"exports":[{"name":"kkongguri_melt_dccon.gif","url":"assets/kkongguri/exports/kkongguri_melt_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":280022,"format":"gif","pose":"melt","variant":"dccon"},{"name":"kkongguri_melt_emoticon.gif","url":"assets/kkongguri/exports/kkongguri_melt_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":625214,"format":"gif","pose":"melt","variant":"emoticon"},{"name":"kkongguri_melt_emoticon.webp","url":"assets/kkongguri/exports/kkongguri_melt_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":525046,"format":"webp","pose":"melt","variant":"emoticon"},{"name":"kkongguri_pout_dccon.gif","url":"assets/kkongguri/exports/kkongguri_pout_dccon.gif","width":200,"height":200,"frames":18,"size_bytes":241479,"format":"gif","pose":"pout","variant":"dccon"},{"name":"kkongguri_pout_emoticon.gif","url":"assets/kkongguri/exports/kkongguri_pout_emoticon.gif","width":360,"height":360,"frames":18,"size_bytes":606492,"format":"gif","pose":"pout","variant":"emoticon"},{"name":"kkongguri_pout_emoticon.webp","url":"assets/kkongguri/exports/kkongguri_pout_emoticon.webp","width":360,"height":360,"frames":18,"size_bytes":376922,"format":"webp","pose":"pout","variant":"emoticon"}]},{"id":"ppongguri","display_name":"뽕구리","master":[{"name":"ppongguri_master_sheet.png","url":"assets/ppongguri/master/ppongguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":154115,"format":"png"}],"exports":[{"name":"ppongguri_flex_dccon.gif","url":"assets/ppongguri/exports/ppongguri_flex_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":227088,"format":"gif","pose":"flex","variant":"dccon"},{"name":"ppongguri_flex_emoticon.gif","url":"assets/ppongguri/exports/ppongguri_flex_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":438608,"format":"gif","pose":"flex","variant":"emoticon"},{"name":"ppongguri_flex_emoticon.webp","url":"assets/ppongguri/exports/ppongguri_flex_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":554318,"format":"webp","pose":"flex","variant":"emoticon"},{"name":"ppongguri_oops_dccon.gif","url":"assets/ppongguri/exports/ppongguri_oops_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":210806,"format":"gif","pose":"oops","variant":"dccon"},{"name":"ppongguri_oops_emoticon.gif","url":"assets/ppongguri/exports/ppongguri_oops_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":412100,"format":"gif","pose":"oops","variant":"emoticon"},{"name":"ppongguri_oops_emoticon.webp","url":"assets/ppongguri/exports/ppongguri_oops_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":508854,"format":"webp","pose":"oops","variant":"emoticon"}]},{"id":"sasiguri","display_name":"사시구리","master":[{"name":"sasiguri_master_sheet.png","url":"assets/sasiguri/master/sasiguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":138878,"format":"png"}],"exports":[{"name":"sasiguri_reunion_dccon.gif","url":"assets/sasiguri/exports/sasiguri_reunion_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":208767,"format":"gif","pose":"reunion","variant":"dccon"},{"name":"sasiguri_reunion_emoticon.gif","url":"assets/sasiguri/exports/sasiguri_reunion_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":391877,"format":"gif","pose":"reunion","variant":"emoticon"},{"name":"sasiguri_reunion_emoticon.webp","url":"assets/sasiguri/exports/sasiguri_reunion_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":489800,"format":"webp","pose":"reunion","variant":"emoticon"},{"name":"sasiguri_waiting_dccon.gif","url":"assets/sasiguri/exports/sasiguri_waiting_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":174584,"format":"gif","pose":"waiting","variant":"dccon"},{"name":"sasiguri_waiting_emoticon.gif","url":"assets/sasiguri/exports/sasiguri_waiting_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":346098,"format":"gif","pose":"waiting","variant":"emoticon"},{"name":"sasiguri_waiting_emoticon.webp","url":"assets/sasiguri/exports/sasiguri_waiting_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":431114,"format":"webp","pose":"waiting","variant":"emoticon"}]},{"id":"ssokguri","display_name":"쏙구리","master":[{"name":"ssokguri_master_sheet.png","url":"assets/ssokguri/master/ssokguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":483134,"format":"png"}],"exports":[{"name":"ssokguri_love_dccon.gif","url":"assets/ssokguri/exports/ssokguri_love_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":276999,"format":"gif","pose":"love","variant":"dccon"},{"name":"ssokguri_love_emoticon.gif","url":"assets/ssokguri/exports/ssokguri_love_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":634116,"format":"gif","pose":"love","variant":"emoticon"},{"name":"ssokguri_love_emoticon.webp","url":"assets/ssokguri/exports/ssokguri_love_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":528434,"format":"webp","pose":"love","variant":"emoticon"}]},{"id":"tamguri","display_name":"탐구리","master":[{"name":"tamguri_master_sheet.png","url":"assets/tamguri/master/tamguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":619813,"format":"png"}],"exports":[{"name":"tamguri_peek_dccon.gif","url":"assets/tamguri/exports/tamguri_peek_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":196941,"format":"gif","pose":"peek","variant":"dccon"},{"name":"tamguri_peek_emoticon.gif","url":"assets/tamguri/exports/tamguri_peek_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":402437,"format":"gif","pose":"peek","variant":"emoticon"},{"name":"tamguri_peek_emoticon.webp","url":"assets/tamguri/exports/tamguri_peek_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":419998,"format":"webp","pose":"peek","variant":"emoticon"},{"name":"tamguri_sob_dccon.gif","url":"assets/tamguri/exports/tamguri_sob_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":284032,"format":"gif","pose":"sob","variant":"dccon"},{"name":"tamguri_sob_emoticon.gif","url":"assets/tamguri/exports/tamguri_sob_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":643514,"format":"gif","pose":"sob","variant":"emoticon"},{"name":"tamguri_sob_emoticon.webp","url":"assets/tamguri/exports/tamguri_sob_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":564604,"format":"webp","pose":"sob","variant":"emoticon"}]},{"id":"tteunguri","display_name":"뜬구리","master":[{"name":"tteunguri_master_sheet.png","url":"assets/tteunguri/master/tteunguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":501007,"format":"png"}],"exports":[{"name":"tteunguri_awake_dccon.gif","url":"assets/tteunguri/exports/tteunguri_awake_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":167741,"format":"gif","pose":"awake","variant":"dccon"},{"name":"tteunguri_awake_emoticon.gif","url":"assets/tteunguri/exports/tteunguri_awake_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":320132,"format":"gif","pose":"awake","variant":"emoticon"},{"name":"tteunguri_awake_emoticon.webp","url":"assets/tteunguri/exports/tteunguri_awake_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":465448,"format":"webp","pose":"awake","variant":"emoticon"}]},{"id":"ukguri","display_name":"욱구리","master":[{"name":"ukguri_master_sheet.png","url":"assets/ukguri/master/ukguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":520795,"format":"png"}],"exports":[{"name":"ukguri_angry_dccon.gif","url":"assets/ukguri/exports/ukguri_angry_dccon.gif","width":200,"height":200,"frames":18,"size_bytes":134981,"format":"gif","pose":"angry","variant":"dccon"},{"name":"ukguri_angry_emoticon.gif","url":"assets/ukguri/exports/ukguri_angry_emoticon.gif","width":360,"height":360,"frames":18,"size_bytes":254869,"format":"gif","pose":"angry","variant":"emoticon"},{"name":"ukguri_angry_emoticon.webp","url":"assets/ukguri/exports/ukguri_angry_emoticon.webp","width":360,"height":360,"frames":18,"size_bytes":383260,"format":"webp","pose":"angry","variant":"emoticon"},{"name":"ukguri_sorry_dccon.gif","url":"assets/ukguri/exports/ukguri_sorry_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":161256,"format":"gif","pose":"sorry","variant":"dccon"},{"name":"ukguri_sorry_emoticon.gif","url":"assets/ukguri/exports/ukguri_sorry_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":307366,"format":"gif","pose":"sorry","variant":"emoticon"},{"name":"ukguri_sorry_emoticon.webp","url":"assets/ukguri/exports/ukguri_sorry_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":490172,"format":"webp","pose":"sorry","variant":"emoticon"}]},{"id":"watguri","display_name":"왔구리","master":[{"name":"watguri_master_sheet.png","url":"assets/watguri/master/watguri_master_sheet.png","width":1152,"height":864,"frames":1,"size_bytes":558114,"format":"png"}],"exports":[{"name":"watguri_dizzy_dccon.gif","url":"assets/watguri/exports/watguri_dizzy_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":201910,"format":"gif","pose":"dizzy","variant":"dccon"},{"name":"watguri_dizzy_emoticon.gif","url":"assets/watguri/exports/watguri_dizzy_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":376163,"format":"gif","pose":"dizzy","variant":"emoticon"},{"name":"watguri_dizzy_emoticon.webp","url":"assets/watguri/exports/watguri_dizzy_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":593696,"format":"webp","pose":"dizzy","variant":"emoticon"},{"name":"watguri_stamp_dccon.gif","url":"assets/watguri/exports/watguri_stamp_dccon.gif","width":200,"height":200,"frames":24,"size_bytes":178184,"format":"gif","pose":"stamp","variant":"dccon"},{"name":"watguri_stamp_emoticon.gif","url":"assets/watguri/exports/watguri_stamp_emoticon.gif","width":360,"height":360,"frames":24,"size_bytes":321197,"format":"gif","pose":"stamp","variant":"emoticon"},{"name":"watguri_stamp_emoticon.webp","url":"assets/watguri/exports/watguri_stamp_emoticon.webp","width":360,"height":360,"frames":24,"size_bytes":568924,"format":"webp","pose":"stamp","variant":"emoticon"}]}],"worlds":[{"id":"guri","title":"구리","headline":"우리말을 곧이곧대로 사는 구리들","lead":"구리는 거의 다 눈과 입으로만 된 작은 생물이에요. 누가 “눈도장 찍고 와”라고 하면, 정말로 눈으로 도장을 찍고 와요. 엄마 하구리와 아가 여덟은 날마다 한 밥상에 모여요. 이웃 배구리, 사시구리, 짱구리, 뽕구리, 탐구리도 놀러 오고, 밥상 앞에는 늘 한 자리가 더 비어 있어요.","members":[{"id":"haguri","portrait":{"url":"assets/~worlds/guri/haguri.png","width":360,"height":228},"color":"#F3E8F6","idiom":"먹는 것만 봐도 배부르다","meaning":"아끼는 사람이 잘 먹으면 나까지 흐뭇하다는 말이에요.","summary":"아가들 밥 먹이는 게 제일 좋은 엄마","law":"아가들이 먹는 모습을 보면 정말로 배가 불러요.","price":"입안이 아가들의 방이라서, 정작 하구리는 한 입도 못 먹어요.","nature":"손이 커서 고기를 늘 너무 많이 구워요. 잔소리가 나오려고 하면 대신 춤을 추고, 누가 “입맛 없어”라고 하면 무얼 해 줘야 할지 몰라서 사과만 자꾸 깎아요. 과일은 사과, 딸기, 망고, 아보카도를 제일 좋아해요.","line":"많이 배고팠구리~","voice":"“한 입만 더. 난 보기만 해도 배불러.”","bonds":["아가들: 춤을 추면 무지개길에 과일이 열려서, 아가들을 밥상으로 불러 모아요. 눈꺼풀 색만 봐도 누가 왔는지 알아요.","배구리: 문 앞에 납작 붙어 있던 배구리에게 밥을 챙겨 준 뒤로, 날마다 밥상에 놀러 오는 이웃이 되었어요."],"public":true},{"id":"ukguri","portrait":{"url":"assets/~worlds/guri/ukguri.png","width":360,"height":292},"color":"#E94B40","idiom":"눈에 쌍심지를 켜다","meaning":"몹시 화가 나서 눈을 부릅뜬다는 말이에요.","summary":"욱했다가 금방 사과하는 양초","law":"속눈썹이 양초 심지예요. 욱하면 두 눈 위에 불이 붙고, 눈을 감으면 꺼져요.","price":"불이 붙어 있는 동안 몸이 녹아서 키가 줄어요. 작아질수록 더 쉽게 욱해요.","nature":"자기 일은 잘 참는데, 아끼는 사람이 속상한 일에는 대신 바로 불이 붙어요. 화가 풀리면 뒤끝은 없고, 다 녹기 전에 누군가 눈을 감겨 주면 금세 가라앉아요.","line":"욱했구리…","voice":"“네가 왜 미안해! …아, 내가 미안.”","bonds":["하구리: 하구리가 눈을 감겨 주고 밥을 먹이면, 녹았던 몸이 다시 자라요.","꽁구리: 똑같이 화나는 말을 들어도 욱구리는 금방 잊고, 꽁구리는 달력에 적어 둬요."],"public":true},{"id":"kkamguri","portrait":{"url":"assets/~worlds/guri/kkamguri.png","width":360,"height":323},"color":"#FF943E","idiom":"깜빡하다","meaning":"눈을 깜빡한다는 말도 되고, 잊어버린다는 말도 돼요.","summary":"뭐든 까먹지만 늘 당당한 심부름꾼","law":"눈을 한 번 감으면 다 잊어버려요. 입에 문 쪽지에 있는 것만 기억해요.","price":"속눈썹이 발이라서 눈을 감아야 걸을 수 있어요. 그래서 도착하면 왜 왔는지 몰라요.","nature":"이유는 하나도 모르면서 자신감은 넘쳐요. 누군가 불러서 달려와 놓고도 무슨 일인지 잊어버려 다시 물어보곤 해요.","line":"까먹었구리!","voice":"“우유. 왜인지는 몰라. 아무튼 우유.”","bonds":["하구리: 밥을 받아먹느라 입에 문 쪽지를 놓쳐요. 밥은 먹었는데 우유는 안 와요.","꽁구리: 꽁구리가 3년 전 일을 따지면, 깜구리는 처음 듣는 얘기래요."],"public":true},{"id":"watguri","portrait":{"url":"assets/~worlds/guri/watguri.png","width":360,"height":221},"color":"#FFD148","idiom":"눈도장을 찍다","meaning":"어떤 자리에 잠깐 들러 얼굴만 비춘다는 말이에요.","summary":"어디든 가지만 1분도 못 머무는 마당발","law":"눈알 두 개를 바퀴처럼 굴려서 다녀요. 지나간 자리마다 빨간 눈 모양 도장이 찍혀요.","price":"구르는 동안에는 눈이 빙빙 돌아요. 그래서 안 가 본 곳이 없는데 본 것도 없어요.","nature":"누가 서운할까 봐 불러 주는 곳은 다 가고, 누군가 가기 싫어하는 자리에도 대신 눈도장을 찍어 줘요. 정작 반가운 사람 앞에서는 간다는 인사를 세 번이나 해요.","line":"왔구리! …갔구리!","voice":"“나 간다! …진짜 간다? …안 잡아?”","bonds":["하구리: 밥때를 자꾸 놓쳐서, 하구리가 왔구리가 먹을 바나나를 따로 남겨 두고 기다려요.","깜구리: 둘이 같은 산에 다녀왔어요. 왔구리는 본 게 없고, 깜구리는 기억이 없어요."],"public":true},{"id":"ssokguri","portrait":{"url":"assets/~worlds/guri/ssokguri.png","width":360,"height":196},"color":"#3EB2AC","idiom":"눈에 넣어도 아프지 않다","meaning":"그만큼 귀엽고 사랑스럽다는 말이에요.","summary":"좋아하는 걸 눈 사이에 품고 다니는 팔불출","law":"콩깍지처럼 생긴 눈꺼풀 안에 좋아하는 걸 쏙 넣고 다녀요. 하나도 안 아파요.","price":"품고 있는 것만 보느라, 바로 옆에 있는 고기도 못 봐요.","nature":"남들이 버리려는 못난이 감자까지 예쁘다고 자랑해요. 눈에 한 번 들어오면 어떤 날에도 제일 예쁘게 봐 줘요.","line":"또 반했구리…","voice":"“못생겼다고? 어디? 안 보이는데?”","bonds":["하구리: 하구리는 쏙구리가 품은 것 바로 옆에 고기를 놓아 줘요.","함구리: 함구리가 품은 비밀을 제일 먼저 알아채요. 그래도 말하지 않고 눈꺼풀을 꼭 닫아요."],"public":true},{"id":"kkongguri","portrait":{"url":"assets/~worlds/guri/kkongguri.png","width":285,"height":360},"color":"#51B6EA","idiom":"눈 녹듯 풀리다","meaning":"서운했던 마음이 스르르 풀린다는 말이에요.","summary":"안 삐쳤다면서 점점 커지는 눈사람","law":"서운하면 눈물이 얼어서 몸이 눈덩이처럼 커져요. 사과를 받으면 녹아요.","price":"커지면 꼼짝도 못 해요. 다 녹으면 처음보다 더 작아져서 부끄러워해요.","nature":"서운했던 날짜와 시간까지 다 기억하면서도 화 안 났다고 해요. 아끼는 사람을 서운하게 한 사람은 끝까지 대신 노려보고, 먹는 사과를 건네받아도 스르르 녹아요.","line":"화 안 났구리.","voice":"“나 안 삐쳤어. 3월 7일 두 시 얘긴 왜 해?”","bonds":["하구리: 하구리가 누구 밥을 먼저 줬는지 날짜까지 다 기억해요.","욱구리: 욱구리는 너무 빨리 사과해서 삐칠 틈이 없어요. 꽁구리는 그것도 서운해요."],"public":true},{"id":"chakguri","portrait":{"url":"assets/~worlds/guri/chakguri.png","width":360,"height":249},"color":"#4E40B2","idiom":"눈을 붙이다","meaning":"잠깐 잠을 잔다는 말이에요.","summary":"아무 데나 착 붙어 자는 잠꾸러기","law":"졸리면 스티커처럼 착 붙어서 자요. 끈적한 눈물이 풀이 돼요.","price":"잠이 깰 때까지 안 떨어져요. 5분만 자려다가 아침까지 붙어 있어요.","nature":"세상에서 제일 느긋해요. 누가 하품하면 베개에 먼저 붙어 옆자리를 비워 두고, 같이 잘 때만큼은 자리를 한참 골라요.","line":"5분만 붙였구리…","voice":"“못 일어나. 베개가 안 놔 줘…”","bonds":["하구리: 하구리가 입가에 포도를 대 주면 자면서도 오물오물 먹어요.","왔구리: 왔구리에게 붙어 자다가 세계 일주를 해요."],"public":true},{"id":"tteunguri","portrait":{"url":"assets/~worlds/guri/tteunguri.png","width":360,"height":221},"color":"#AC77DC","idiom":"뜬눈으로 밤을 새우다","meaning":"한숨도 못 자고 밤을 보낸다는 말이에요.","summary":"모두가 잘 때까지 못 자는 걱정쟁이","law":"눈을 크게 뜰수록 몸이 높이 떠올라요. 눈을 감으면 내려와요.","price":"곁에 깨어 있는 사람이 있으면 걱정돼서 눈이 안 감겨요. 누군가 밤을 새우면 뜬구리도 천장에서 같이 밤을 새워요.","nature":"밤마다 모두가 잠들었는지 지켜보다가, 다들 잠들면 그제야 옆에 내려와 자요. 피곤할수록 잔소리가 늘어요.","line":"또 안 자는구리…","voice":"“제발 자. 나 지금 천장이야.”","bonds":["하구리: 하구리가 이불을 덮어 주면, 천장에 뜬 뜬구리가 이불 밖으로 삐져나온 발을 찾아내요.","함구리: 낮잠을 잘 때는 함구리 위에 누워서 자요. 함구리는 무거워서 안 흔들리거든요.","착구리: 착구리가 눈꺼풀에 붙으면 무거워서 눈이 저절로 감겨요. 그런 날은 둘 다 푹 자요."],"public":true},{"id":"hamguri","portrait":{"url":"assets/~worlds/guri/hamguri.png","width":339,"height":360},"color":"#B4B2BC","idiom":"입이 무겁다","meaning":"비밀을 잘 지킨다는 말이에요.","summary":"비밀을 들을수록 무거워지는 상담가","law":"비밀을 하나 들을 때마다 입술이 한 겹 늘고, 그만큼 무거워져요.","price":"너무 많이 쌓이면 터져요. 비밀이 다 튀어나가고, 가벼워져서 통통 튀어요.","nature":"무거울 때는 듬직하고, 가벼울 때는 수다쟁이예요. 누군가의 마음을 가볍게 해 주려고 하나만 더 괜찮다며 늘 버텨요.","line":"말해 버렸구리…","voice":"“응. 한 겹 더 괜찮아.”","bonds":["하구리: 하구리는 비밀을 캐묻지 않아요. “밥 먹었어?”만 물어요.","뜬구리: 뜬구리의 침대예요. 함구리가 터지면 자던 뜬구리도 같이 튀어 올라요.","깜구리: 눈만 감으면 다 잊는 깜구리를 제일 부러워해요."],"public":true},{"id":"baeguri","portrait":{"url":"assets/~worlds/guri/baeguri.png","width":360,"height":353},"color":"#F47FA6","idiom":"배가 부르다","meaning":"밥을 든든히 먹었다는 말이에요.","summary":"배고프면 돗자리가 되는 이웃","law":"고기를 한 점만 먹어도 배에 알이 꽉 차서 집채만 해져요. 신이 나서 노래하며 굴러다녀요.","price":"노래가 끝나면 배가 푹 꺼져요. 바닥에 납작 붙어서 꼼짝도 못 해요.","nature":"배부르면 마냥 신나고, 배고프면 눈만 끔뻑여요. 하구리의 아가는 아니고 옆에 사는 이웃이에요.","line":"배부르구리~","voice":"“한 점만… 딱 한 점만…”","bonds":["하구리네: 하구리네 식구들은 배구리를 돗자리인 줄 알고 깔고 앉아 밥을 먹어요. 배구리가 부풀어 올라도 공중에서 태연히 계속 먹어요."],"public":true},{"id":"sasiguri","portrait":{"url":"assets/~worlds/guri/sasiguri.png","width":360,"height":360},"color":"#C81E8A","idiom":"눈이 빠지게 기다리다","meaning":"누군가를 애타게 오래 기다린다는 말이에요.","summary":"아코디언처럼 늘어나 기다리다 10년 만에 본 듯 반기는 이웃","law":"길 양쪽을 살피느라 기다릴수록 숨을 들이마시듯 눈꺼풀 주름이 아코디언처럼 양옆으로 길게 늘어나요. 반가운 얼굴이 나타나면 두 눈이 찰싹 부딪혀 뭉치고, 바람이 입으로 몰리며 도톰한 ‘ㅜ’ 입술로 온몸을 다해 반겨요.","price":"두 눈이 바깥 양끝을 보고 있어서 정작 한가운데 코앞에 와 있는 사람은 못 봐요. 눈을 한 번 깜빡하면 주름이 튕겨 벌어져서, 방금 봤는데도 다시 처음부터 반겨요.","nature":"옛날에 멀리서 누군가 반갑다며 외친 “사시부리(오랜만이야)”를 입모양으로 읽다가, 하필 ‘ㅂ’으로 입술이 닫히는 순간 눈을 깜빡해 버렸어요. 동그란 ‘ㅜ’ 입모양만 보고 자기 이름이 “사시구리”인 줄 안 뒤로, 주름이 뭉칠 때마다 “사~시~구~리~!!” 하고 반가워해요. 하구리의 아가는 아니고 멀리서 찾아온 이웃이에요.","line":"사~시~구~리~!! 뿌앙~","voice":"“방금 봤다고? 눈 한 번 깜빡했잖아, 엄청 오랜만이지!”","bonds":["하구리: 하구리는 사시구리가 눈을 깜빡이기 전에 얼른 고기를 건네려고 애써요. 사시구리가 한 번만 감았다 떠도 주름이 튕겨 벌어져 인사가 처음부터 시작되거든요.","깜구리: 길 양쪽을 살피느라 길게 늘어난 사시구리 한가운데에 깜구리가 이미 와 있어요. 깜구리가 눈을 깜빡일 때마다 매번 10년 만의 재회가 끝없이 이어져요.","왔구리: 1분 만에 떠나는 왔구리를 한쪽 눈으로 배웅하면서, 반대쪽 눈은 벌써 돌아올 길을 살피느라 길게 늘어나 있어요."],"public":true},{"id":"jjangguri","portrait":{"url":"assets/~worlds/guri/jjangguri.png","width":360,"height":327},"color":"#F8B62B","idiom":"눈 하나 깜짝 안 하다","meaning":"놀라거나 겁내는 기색 없이 태연하다는 말이에요.","summary":"송충이 눈썹을 씰룩이며 엉덩이 춤을 추는 깐족 이웃","law":"누가 화를 내도 눈 하나 깜짝 안 해요. 송충이 눈썹을 씰룩이고 통통한 엉덩이를 흔들며 “울라울라~” 춤을 춰요. 그러면 화내던 쪽이 먼저 헛웃음을 터뜨려요.","price":"엉덩이가 무거워서 너무 신나게 흔들면 뒤로 발라당 넘어가요. 팔도 발도 콩알만 해서, 누가 굴려 세워 줄 때까지 못 일어나요.","nature":"다른 구리들과 달리 말랑한 모찌 몸통에 짧은 팔과 발이 있어요. 어색한 분위기를 못 참아서 꼭 앞에 나가 춤을 춰요. 혼나도 넘어져도 좀처럼 기죽지 않아요. 하구리의 아가는 아니고 옆에 사는 이웃이에요.","line":"울라울라~ 봤구리?","voice":"“어라… 나 안 넘어진 거야, 천장 구경하는 거야… 좀 세워 줘…”","bonds":["하구리: 하구리네 집 앞에서 춤을 추다 넘어진 짱구리를 하구리가 무지개 팔로 굴려 세워 줬어요. 그날부터 이웃이 됐고, 하구리는 고기와 함께 짱구리가 좋아하는 복숭아도 챙겨 줘요.","욱구리: 불이 붙은 욱구리 코앞에서 춤을 추다가 쿵 넘어져요. 욱구리가 피식 웃으며 눈을 감으면 불이 꺼져요.","착구리: 넘어진 짱구리의 엉덩이가 베개인 줄 알고 착구리가 착 붙어 자요. 짱구리는 하구리가 올 때까지 꼼짝도 못 해요."],"public":true},{"id":"ppongguri","portrait":{"url":"assets/~worlds/guri/ppongguri.png","width":360,"height":321},"color":"#E8A56F","idiom":"뽕을 넣다","meaning":"옷 어깨에 스펀지를 넣어 크고 당당해 보이게 한다는 말이에요.","summary":"어깨에 힘을 줬다가 칭찬 한마디에 들키는 허세쟁이 이웃","law":"지퍼 주머니에 스펀지 뽕을 넣으면 그 자리가 빵빵해져요. 두 어깨와 정수리, 엉덩이에 하나씩 모두 네 개예요.","price":"입을 꾹 다물고 있어야 지퍼가 버텨요. 칭찬을 듣고 웃으면 지퍼가 뿅 열리고 뽕이 튀어나와요. 네 개가 다 빠지면 홀쭉하고 조그만 진짜 모습이 나와요.","nature":"다른 구리들과 달리 말랑한 헝겊 주머니가 몸이에요. 별일 아니라는 얼굴로 어깨를 으쓱이지만 칭찬에는 꼼짝 못 해요. 제일 편한 사람 앞에서는 뽕을 다 빼고 조그만 모습으로 있어요. 하구리의 아가는 아니고 옆에 사는 이웃이에요.","line":"나 원래 이렇게 크구리.","voice":"“이거? 사과 아니야. 어깨야.”","bonds":["하구리: 하구리가 먹으라고 준 사과를 빈 어깨에 쏙 넣고 모르는 척해요. 꼭지가 다 보여요. 하구리는 웃으면서 사과를 하나 더 줘요.","쏙구리: 뭐든 예쁘다고 하는 쏙구리를 만나면 뽕이 하나도 안 남아요. 쏙구리는 조그만 뽕구리가 제일 예쁘대요.","착구리: 빠진 뽕이 베개인 줄 알고 착구리가 착 붙어 자요. 뽕구리는 그날 한쪽 어깨 없이 다녀요."],"public":true},{"id":"tamguri","portrait":{"url":"assets/~worlds/guri/tamguri.png","width":336,"height":360},"color":"#EE7468","idiom":"눈치를 채다","meaning":"누가 말해 주지 않아도 무슨 일이 있는지 알아차린다는 뜻이에요.","summary":"종이컵에 숨어 모퉁이 너머까지 눈을 뻗는 동네 정보통","law":"두 눈을 따로따로 쭉 뻗을 수 있어요. 한쪽 눈으로는 앞을 보고 다른 눈으로는 모퉁이를 돌아봐요.","price":"딱 한마디만 놓쳐도 엉엉 울어요. 뚜껑이 날아가고 컵이 넘어지면 눈물 웅덩이에 탐구리만 덩그러니 남아요.","nature":"궁금한 게 있으면 작은 두 발을 쏙 감추고 뚜껑을 닫아요. 평범한 종이컵인 줄 알았죠? 마시는 구멍으로 눈 하나가 빼꼼 나올 거예요.","line":"다 눈치챘구리!","voice":"“잠깐, 방금 뭐라고 했어?”","bonds":["하구리: 밥상에 낯선 종이컵이 보이면 하구리가 그 앞에 고기를 한 점 놓아요. 뚜껑이 들썩들썩해요.","함구리: 함구리가 드디어 비밀을 털어놨어요. 하필 그때 탐구리는 다른 데를 살피느라 한마디도 못 들었대요.","착구리: 뚜껑에 착 붙어 잠들었어요. 눈을 내밀 구멍이 막혀 버렸어요."],"public":true}],"sections":[{"title":"혼자 먹으면 배가 고팠어요","text":["옛날에 하구리가 혼자 살았어요. 고기에다 좋아하는 사과, 딸기, 망고, 아보카도까지 상 가득 차려도 같이 먹을 식구가 없었어요. 혼자 먹으면 아무리 먹어도 배가 고팠어요.","하구리는 쓸쓸해서 울었어요. 그런데 눈물에 달빛이 비쳐서 방울마다 무지개 색이 하나씩 들었어요.","예쁜 방울이 떨어질까 봐 하구리는 얼른 입에 담았어요. 그러자 입안에서 방울들이 하나둘 눈을 떴어요. 하구리의 아가들이에요."],"image":{"url":"assets/~worlds/guri/lonely.webp","width":1800,"height":900},"items":[]},{"title":"이제는 못 먹어도 배가 불러요","text":["입안이 아가들의 방이 되자, 하구리는 아무것도 못 먹게 됐어요. 대신 하얗던 눈꺼풀이 아가들 색으로 물들어 무지개가 되었어요.","하구리의 팔은 길게 흘러내린 눈꺼풀이에요. 신이 나서 춤을 추자, 손이 지나간 자리에 무지개가 생겼어요. 무지개에는 아가마다 제 색 과일이 열렸어요. 욱구리는 빨간 딸기, 왔구리는 노란 바나나예요.","아가들은 과일을 하나씩 받아먹으며 밥상까지 따라왔어요. 그 모습을 보던 하구리는 깜짝 놀랐어요. 한 입도 안 먹었는데 배가 불렀거든요."],"image":{"url":"assets/~worlds/guri/dance.webp","width":1800,"height":900},"items":[]},{"title":"고기가 한 덩이 남은 날","text":["하구리가 그날도 고기를 너무 많이 구웠어요. 아가들이 배불리 먹었는데도, 제일 큰 고기가 한 덩이 남았어요.","구리들의 골짜기는 “눈 깜빡할 사이”에 있어요. 눈을 한 번 깜빡하는 사이, 밥상 앞 빈자리에 반가운 얼굴이 찾아왔어요. 하구리가 물었어요. “밥 먹었어?”","찾아온 반가운 얼굴이 그 고기를 맛있게 다 먹자, 지켜보던 하구리도 배가 불러서 눈을 스르르 감았어요. 그날부터 하구리는 일부러 고기를 한 덩이 더 구워 한 자리를 비워 둬요."],"image":{"url":"assets/~worlds/guri/guest.webp","width":1800,"height":900},"items":[]},{"title":"밥상에 없던 접시 하나","text":["어느 날 저녁, 왔구리 자리가 비었어요. 문 앞에는 눈도장만 찍혀 있었어요. 하구리는 왔구리가 먹을 바나나를 들고 밤늦도록 기다렸어요.","그 모습을 보던 꽁구리가 밥상의 접시를 세어 봤어요. 아가들 접시도 있고 맨 앞자리 접시도 있는데, 하구리 접시만 없었어요.","깜구리가 빈 접시를 하나 물고 왔어요. 왜 물고 왔는지는 벌써 잊어버렸어요. 쏙구리는 세상에서 제일 예쁜 접시라고 했어요. 늦게 온 왔구리는 접시 옆에 눈도장을 쾅 찍었어요.","하구리는 빈 접시를 보고 한참 웃었어요. 다 같이 밥을 먹기 시작하자, 그제야 배가 불러서 눈을 스르르 감았어요.","이제 밥상에는 모두의 자리가 있어요. 하구리는 오늘도 다정하게 물어요. “밥 먹었어?”"],"image":{"url":"assets/~worlds/guri/supper.webp","width":1800,"height":900},"items":[]},{"title":"구리들이 사는 곳, 곧이골","text":["구리들은 ‘곧이골’이라는 골짜기에 살아요. 여기서는 땅도 집도 말뜻 그대로 생겼어요.","눈을 한 번 깜빡하면 도착하는 곳이라서, 언제든 밥 먹으러 들를 수 있어요."],"image":{"url":"assets/~worlds/guri/valley.webp","width":1800,"height":900},"items":[{"title":"하구리네 집","text":["하구리가 좋아하는 아보카도를 반으로 갈라 세운 집이에요. 들어가는 문을 ‘입구’라고 하죠? 커다란 씨에 달린 문이 정말로 입이에요. 혀를 밟고 들어가요."],"image":{"url":"assets/~worlds/guri/place_house.webp","width":600,"height":400}},{"title":"눈물샘","text":["눈처럼 생긴 샘이에요. 물가에 난 풀이 속눈썹 같아요. 하구리가 혼자 울던 곳이에요."],"image":{"url":"assets/~worlds/guri/place_spring.webp","width":600,"height":400}},{"title":"눈길","text":["눈처럼 하얀 길이에요. 왔구리가 다녀간 자리마다 빨간 눈도장이 찍혀 있어요."],"image":{"url":"assets/~worlds/guri/place_road.webp","width":600,"height":400}},{"title":"말씨밭","text":["“말이 씨가 된다”는 말이 있죠? 여기에 말을 심으면 정말로 싹이 나요. 고운 말을 심으면 고운 싹이 나요."],"image":{"url":"assets/~worlds/guri/place_field.webp","width":600,"height":400}}]},{"title":"눈꺼풀을 보면 알아요","text":["하구리 눈꺼풀의 일곱 색은 아가 일곱을 뜻해요. 색을 보면 누가 어디 있는지 알 수 있어요. 맨 마지막 눈물이라 색이 안 든 함구리와 밥상에 놀러 온 사람에게는 직접 물어봐요. “밥 먹었어?”"],"items":[{"title":"색이 다 있으면","text":["아가들이 모두 집에 있어요. 아가들은 하구리 입안에서는 작은 물방울이 돼요. 쏙구리와 착구리는 혀 밑에서 자느라 안 보여요."],"image":{"url":"assets/~worlds/guri/home.png","width":360,"height":219}},{"title":"한 줄이 하얗게 비면","text":["그 아가가 아직 안 들어온 거예요. 노란 줄이 비었으니 왔구리가 없네요. 하구리가 바나나를 들고 기다려요."],"image":{"url":"assets/~worlds/guri/waiting.png","width":360,"height":316}},{"title":"잿빛이 되면","text":["아가가 “안 먹어”라고 한 거예요. 모두가 안 먹으면 하구리는 온통 잿빛이 돼요."],"image":{"url":"assets/~worlds/guri/refused.png","width":360,"height":273}}]},{"title":"둘이 만나면","items":[{"title":"뜬구리와 함구리","text":["뜬구리가 함구리 위에서 곤히 자요. 그때 비밀이 가득 쌓인 함구리가 펑 터져서, 둘 다 공처럼 튀어 올라요."],"color":"#AC77DC","members":["tteunguri","hamguri"]},{"title":"욱구리와 꽁구리","text":["욱구리가 먼저 사과해요. 눈사람 꽁구리는 안 풀린 척하는데, 몸은 벌써 녹고 있어요."],"color":"#E94B40","members":["ukguri","kkongguri"]},{"title":"쏙구리와 깜구리","text":["쏙구리가 예쁜 쪽지를 주웠다고 자랑해요. 깜구리가 잃어버린 심부름 쪽지예요. 깜구리는 못 알아봐요."],"color":"#3EB2AC","members":["ssokguri","kkamguri"]},{"title":"착구리와 왔구리","text":["왔구리가 온 동네를 굴러다녀요. 입술 위에 착구리가 붙어서 자는 줄은 꿈에도 몰라요."],"color":"#4E40B2","members":["chakguri","watguri"]},{"title":"뜬구리와 착구리","text":["못 자는 뜬구리의 눈꺼풀에 착구리가 착 붙어요. 눈이 저절로 감겨서, 뜬구리도 드디어 잠이 들어요."],"color":"#AC77DC","members":["tteunguri","chakguri"]},{"title":"사시구리와 깜구리","text":["길 양쪽을 살피느라 길게 늘어난 사시구리 한가운데에 깜구리가 이미 와 있어요. 깜구리가 눈을 깜빡일 때마다 매번 10년 만의 재회가 끝없이 이어져요."],"color":"#C81E8A","members":["sasiguri","kkamguri"]},{"title":"짱구리와 욱구리","text":["욱구리의 두 눈에 불이 붙었는데, 짱구리는 눈 하나 깜짝 안 하고 엉덩이 춤을 춰요. 그러다 혼자 발라당 넘어져요. 욱구리가 피식 웃으며 눈을 감자 불이 톡 꺼져요."],"color":"#F8B62B","members":["jjangguri","ukguri"]},{"title":"뽕구리와 하구리","text":["뽕이 하나 빠진 뽕구리가 하구리가 준 사과를 어깨에 쏙 넣었어요. 어깨가 사과 모양으로 불룩한데 뽕구리는 딴청을 피워요. 하구리는 모르는 척 사과를 하나 더 줘요. 이번 건 먹으라고요."],"color":"#E8A56F","members":["ppongguri","haguri"]}]}]}]}</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const BACKGROUNDS = [["checker", "체커보드"], ["white", "화이트"], ["dark", "다크"],
+  ["chat", "채팅방"]];
+// DCCon repeats the emoticon poses, so only its own tab shows it.
+const VARIANTS = [["default", "기본"], ["emoticon", "이모티콘"], ["bubble", "말풍선"],
+  ["still", "스티커"], ["dccon", "디시콘"]];
+const MODES = [["gif", "GIF"], ["webp", "WebP"], ["all", "전체"]];
+const FALLBACK = { gif: ["gif", "webp", "png"], webp: ["webp", "gif", "png"], all: [] };
+const FORMAT_LABELS = { webp: "WebP" };
+const $ = (id) => document.getElementById(id);
+// A world has one tab for all its characters; "character" is null on its own page.
+const worldOf = (character) => DATA.worlds.find((world) =>
+  character && world.members.some((member) => member.id === character.id)) || null;
+const TABS = [...DATA.characters.filter((character) => !worldOf(character))
+  .map((character) => ({ character, world: null, label: character.display_name })),
+...DATA.worlds.map((world) => ({ character: null, world, label: world.title }))];
+const state = { character: TABS.length ? TABS[0].character : null,
+  world: TABS.length ? TABS[0].world : null, variant: "default", mode: "webp", query: "" };
+let groups = [];
+let box = { items: [], index: 0, master: false };
+
+// Every piece of data reaches the page through textContent or a DOM property.
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function button(text, onClick) {
+  const node = el("button", "", text);
+  node.type = "button";
+  node.addEventListener("click", onClick);
+  return node;
+}
+const press = (node, on) => node.setAttribute("aria-pressed", String(on));
+const formatLabel = (file) => FORMAT_LABELS[file.format] || file.format.toUpperCase();
+const category = (group) =>
+  ["emoticon", "bubble", "dccon"].includes(group.variant) ? group.variant : "still";
+const inTab = (group, key) =>
+  key === "default" ? category(group) !== "dccon" : category(group) === key;
+const readable = (pose) => pose.replace(/_+/g, " ").trim() || pose;
+const normalize = (text) => text.normalize("NFC").toLowerCase().replace(/_+/g, " ");
+function bytes(size) {
+  return size < 1048576 ? `${Math.max(1, Math.round(size / 1024))} KB`
+    : `${(size / 1048576).toFixed(1)} MB`;
+}
+function facts(file) {
+  const parts = [`${file.width}×${file.height}`, bytes(file.size_bytes)];
+  if (file.frames > 1) parts.splice(1, 0, `${file.frames}프레임`);
+  return parts.map((part) => el("span", "", part));
+}
+function setDownload(link, file) {
+  link.href = file.url;
+  link.download = file.name;
+}
+
+function makeGroups() {
+  const result = [];
+  for (const file of state.character ? state.character.exports : []) {
+    let group = state.mode === "all" ? null : result.find((g) => g.pose === file.pose
+      && g.variant === file.variant && !g.files.some((f) => f.format === file.format));
+    if (!group) {
+      group = { pose: file.pose, variant: file.variant, files: [], selected: 0 };
+      result.push(group);
+    }
+    group.files.push(file);
+  }
+  for (const group of result) {
+    for (const format of FALLBACK[state.mode]) {
+      const index = group.files.findIndex((file) => file.format === format);
+      if (index >= 0) { group.selected = index; break; }
+    }
+  }
+  return result;
+}
+
+function formatButtons(group, onSelect) {
+  return group.files.map((file, index) => button(formatLabel(file), () => {
+    group.selected = index;
+    onSelect();
+  }));
+}
+
+function makeStage(items, index, master) {
+  const stage = button("", () => openBox(items, index, master));
+  stage.className = "stage";
+  const image = el("img");
+  image.loading = "lazy";
+  image.decoding = "async";
+  stage.append(image);
+  return [stage, image];
+}
+function showFile(file, node, stage, image, download) {
+  image.width = file.width;  // reserves the space before the image has loaded
+  image.height = file.height;
+  image.src = file.url;
+  image.alt = file.name;
+  stage.setAttribute("aria-label", `${file.name} 크게 보기`);
+  node.title = file.name;
+  setDownload(download, file);
+}
+
+function card(group, items, index) {
+  const node = el("article", "card");
+  const [stage, image] = makeStage(items, index, false);
+  // Emoticons are the norm, and a tab with a single variant needs no labels.
+  const variant = category(group);
+  if (state.variant === "default" && variant !== "emoticon") {
+    stage.append(el("span", "badge", VARIANTS.find(([key]) => key === variant)[1]));
+  }
+  const info = el("div", "info");
+  const size = el("span", "muted");
+  const heading = el("div", "line");
+  heading.append(el("h3", "", readable(group.pose)), size);
+  const toggles = formatButtons(group, () => group.update());
+  const formats = toggles.length > 1 ? el("div", "formats")
+    : el("span", "format", formatLabel(group.files[0]));
+  if (toggles.length > 1) {
+    formats.append(...toggles);
+    formats.setAttribute("role", "group");
+    formats.setAttribute("aria-label", "포맷");
+  }
+  const download = el("a", "save", "저장");
+  const actions = el("div", "line");
+  actions.append(formats, download);
+  info.append(heading, actions);
+  node.append(stage, info);
+  group.update = () => {
+    const file = group.files[group.selected];
+    showFile(file, node, stage, image, download);
+    download.setAttribute("aria-label", `${file.name} 저장`);
+    size.textContent = bytes(file.size_bytes);
+    toggles.forEach((toggle, i) => press(toggle, i === group.selected));
+  };
+  group.update();
+  return node;
+}
+
+function emptyState(found) {
+  const node = el("div", "empty");
+  node.append(el("p", "", state.query.trim() ? "검색 결과가 없습니다."
+    : "표시할 이미지가 없습니다."));
+  for (const key of ["default", "dccon"]) {
+    const count = found.filter((group) => inTab(group, key)).length;
+    if (key === state.variant || !count) continue;
+    const [, label, tab] = variantButtons.find(([name]) => name === key);
+    const action = button(`${label} 탭에서 ${count}개 보기`, () => {
+      tab.click();
+      tab.focus();
+    });
+    action.className = "cta";
+    node.append(action);
+    break;
+  }
+  return node;
+}
+
+function renderExports() {
+  const query = normalize(state.query.trim());
+  const found = groups.filter((group) => !query || normalize(group.pose).includes(query)
+    || group.files.some((file) => normalize(file.name).includes(query)));
+  for (const [key, label, node] of variantButtons) {
+    const count = found.filter((group) => inTab(group, key)).length;
+    node.replaceChildren(label, " ", el("span", "count", count));
+    press(node, key === state.variant);
+  }
+  for (const [key, , node] of modeButtons) press(node, key === state.mode);
+  const items = found.filter((group) => inTab(group, state.variant));
+  $("exports").replaceChildren(...items.map((group, i) => card(group, items, i)));
+  if (!items.length) $("exports").append(emptyState(found));
+}
+
+function masterCard(group, items, index) {
+  const file = group.files[0];
+  const node = el("article", "master");
+  const [stage, image] = makeStage(items, index, true);
+  const info = el("div", "info");
+  const label = el("div");
+  const number = items.length > 1 ? ` ${index + 1}` : "";
+  const meta = el("p", "muted facts");
+  meta.append(...facts(file));
+  label.append(el("h2", "", `${state.character.display_name} 마스터 시트${number}`), meta);
+  const download = el("a", "cta");
+  download.append(el("span", "wide", "원본 저장"),
+    el("span", "narrow", `${formatLabel(file)} 저장`));
+  info.append(label, download);
+  node.append(stage, info);
+  showFile(file, node, stage, image, download);
+  return node;
+}
+
+function picture(source, alt) {
+  const image = el("img");
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.width = source.width;
+  image.height = source.height;
+  image.src = source.url;
+  image.alt = alt;
+  return image;
+}
+const nameOf = (id) => {
+  const character = DATA.characters.find((entry) => entry.id === id);
+  return character ? character.display_name : "";
+};
+function paragraphs(node, parts) {
+  node.append(...(parts || []).map((part) => el("p", "", part)));
+}
+// The band color, with whichever of dark and white text is easier to read on it.
+function tintFold(node, color) {
+  if (!color) return;
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const value = parseInt(color.slice(at, at + 2), 16) / 255;
+    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  });
+  const light = .2126 * r + .7152 * g + .0722 * b;
+  node.style.setProperty("--fold", color);
+  node.style.setProperty("--on", 1.05 / (light + .05) > (light + .05) / .066 ? "#FFFFFF" : "#0E1018");
+}
+function visit(world, id) {
+  state.world = world;
+  state.character = DATA.characters.find((entry) => entry.id === id) || null;
+  history.replaceState(null, "", `#${id || world.id}`);
+  renderCharacter();
+  scrollTo(0, 0);
+  // The pressed button was drawn anew: keep the place of keyboard users.
+  const current = $("crew").querySelector("[aria-pressed=true]");
+  if (current) current.focus({ preventScroll: true });
+}
+
+function renderCrew(world) {
+  const home = button("도감", () => visit(world, null));
+  press(home, !state.character);
+  const nodes = world.members.filter((member) => member.public).map((member) => {
+    const node = button("", () => visit(world, member.id));
+    if (member.portrait) node.append(picture(member.portrait, ""));
+    node.append(nameOf(member.id));
+    press(node, Boolean(state.character && state.character.id === member.id));
+    return node;
+  });
+  $("crew").replaceChildren(home, ...nodes);
+  const current = $("crew").querySelector("[aria-pressed=true]");
+  $("crew").scrollLeft = current ? current.offsetLeft - $("crew").offsetLeft - 60 : 0;
+}
+
+function renderWorld(world) {
+  const intro = el("div", "intro");
+  intro.append(el("h2", "", world.headline || world.title));
+  if (world.lead) intro.append(el("p", "", world.lead));
+  const folds = el("div", "folds");
+  for (const member of world.members) {
+    const node = button("", () => visit(world, member.id));
+    node.className = "fold";
+    node.disabled = !member.public;
+    tintFold(node, member.color);
+    const face = el("span", "face");
+    if (member.portrait) face.append(picture(member.portrait, ""));
+    const about = el("span", "about", member.summary || member.idiom || "");
+    if (member.summary && member.idiom) about.append(el("small", "", member.idiom));
+    node.append(face, el("b", "", nameOf(member.id) || member.id), about);
+    folds.append(node);
+  }
+  const chapters = world.sections.map((section) => {
+    const node = el("section", "chapter");
+    node.append(el(section.title ? "h2" : "div", "", section.title || ""));
+    const body = el("div", "body");
+    node.append(body);
+    paragraphs(body, section.text);
+    if (section.image) body.append(picture(section.image, section.title || ""));
+    const items = el("div", "items");
+    for (const item of section.items) {
+      const box = el("article", "item");
+      tintFold(box, item.color);
+      if (item.members) {
+        const pair = el("div", "pair");
+        pair.append(...item.members.map((id) => world.members.find((member) => member.id === id))
+          .filter((member) => member.portrait)
+          .map((member) => picture(member.portrait, nameOf(member.id))));
+        box.append(pair);
+      }
+      if (item.image) box.append(picture(item.image, item.title || ""));
+      if (item.title) box.append(el("h3", "", item.title));
+      paragraphs(box, item.text);
+      items.append(box);
+    }
+    if (section.items.length) body.append(items);
+    return node;
+  });
+  const cover = el("div", "cover");
+  cover.append(intro, folds);
+  $("world").replaceChildren(cover, ...chapters);
+}
+
+const PROFILE = [["idiom", "모티브"], ["law", "특성"], ["price", "약점"], ["nature", "성격"],
+  ["voice", "대사"], ["bonds", "관계"]];
+function renderProfile(member) {
+  const list = el("dl");
+  for (const [key, label] of PROFILE) {
+    if (!member[key]) continue;
+    const text = el("dd");
+    paragraphs(text, [].concat(member[key], key === "idiom" && member.meaning || []));
+    if (key === "idiom") text.className = "idiom";
+    if (key === "bonds") for (const line of text.children) {  // "하구리: ..." starts with a name
+      const [, name, rest] = line.textContent.match(/^([^:]{1,12}): ([^]*)$/) || [];
+      if (name) {
+        line.className = "bond";
+        line.replaceChildren(el("b", "", name), el("span", "", rest));
+      }
+    }
+    list.append(el("dt", "", label), text);
+  }
+  const heading = el("div", "row");
+  heading.append(el("h2", "", nameOf(member.id)));
+  if (member.line) heading.append(el("q", "", member.line));
+  tintFold($("profile"), member.color || "#DDE3EC");
+  $("profile").replaceChildren(heading, list);
+}
+
+function renderCharacter() {
+  tabButtons.forEach((node, i) => press(node, state.world ? TABS[i].world === state.world
+    : TABS[i].character === state.character));
+  const { world, character } = state;
+  const page = Boolean(world && !character);
+  const member = world && character && world.members.find((entry) => entry.id === character.id);
+  $("crew").hidden = !world;
+  $("world").hidden = !page;
+  $("profile").hidden = !member;
+  $("export-section").hidden = page || Boolean(member && !character.exports.length);
+  $("search").hidden = $("export-section").hidden;
+  if (world) renderCrew(world);
+  if (page) renderWorld(world);
+  if (member) renderProfile(member);
+  const files = state.character ? state.character.master : [];
+  const items = files.map((file) => ({ pose: file.name, files: [file], selected: 0 }));
+  $("master").replaceChildren(...items.map((group, i) => masterCard(group, items, i)));
+  $("master-section").hidden = !items.length;
+  groups = makeGroups();
+  renderExports();
+}
+
+function paint(scope, holder, key) {
+  scope.dataset.bg = key;
+  for (const node of holder.children) press(node, node.dataset.background === key);
+}
+const setPageBackground = (key) => paint(document.body, $("page-backgrounds"), key);
+const setBoxBackground = (key) => paint($("lightbox"), $("box-backgrounds"), key);
+
+function renderBox() {
+  const group = box.items[box.index];
+  const file = group.files[group.selected];
+  const image = $("box-image");
+  image.src = file.url;
+  image.alt = file.name;
+  // Enlarge small emoticons, but not until they turn blurry.
+  image.style.maxWidth = `${file.width * 2}px`;
+  image.style.maxHeight = `${file.height * 2}px`;
+  $("box-name").textContent = file.name;
+  $("box-position").textContent = box.items.length > 1
+    ? `${box.index + 1} / ${box.items.length}` : "";
+  $("box-meta").replaceChildren(...facts(file));
+  setDownload($("box-download"), file);
+  [...$("box-formats").children].forEach((toggle, i) => press(toggle, i === group.selected));
+}
+function showBox(index) {
+  box.index = (index + box.items.length) % box.items.length;
+  const group = box.items[box.index];
+  const toggles = formatButtons(group, () => { group.update(); renderBox(); });
+  $("box-formats").replaceChildren(...toggles);
+  $("box-formats").hidden = toggles.length < 2;
+  $("prev").hidden = $("next").hidden = box.items.length < 2;
+  renderBox();
+}
+function openBox(items, index, master) {
+  box = { items, index, master };
+  setBoxBackground(master ? "white" : document.body.dataset.bg);
+  showBox(index);
+  $("lightbox").showModal();
+}
+
+function addSwatches(holder, onSelect) {
+  for (const [key, label] of BACKGROUNDS) {
+    const node = button("", () => onSelect(key));
+    node.dataset.background = key;
+    node.title = label;
+    node.setAttribute("aria-label", label);
+    holder.append(node);
+  }
+}
+addSwatches($("page-backgrounds"), setPageBackground);
+addSwatches($("box-backgrounds"), (key) => {
+  setBoxBackground(key);
+  if (!box.master) setPageBackground(key);
+});
+const variantButtons = VARIANTS.map(([key, label]) => [key, label, button(label, () => {
+  state.variant = key;
+  renderExports();
+})]);
+$("variants").append(...variantButtons.map(([, , node]) => node));
+$("variants").lastChild.before(el("span", "divider"));
+const modeButtons = MODES.map(([key, label]) => [key, label, button(label, () => {
+  state.mode = key;
+  groups = makeGroups();
+  renderExports();
+})]);
+$("modes").append(...modeButtons.map(([, , node]) => node));
+const tabButtons = TABS.map((tab) => button(tab.label, () => {
+  state.character = tab.character;
+  state.world = tab.world;
+  history.replaceState(null, "", `#${(tab.world || tab.character).id}`);
+  renderCharacter();
+}));
+$("tabs").append(...tabButtons);
+$("summary").textContent = `캐릭터 ${DATA.characters.length}명`;
+// #haguri opens one character and #guri the page of a world, so both can be shared as links.
+function followLink() {
+  let id = location.hash.slice(1);
+  try { id = decodeURIComponent(id); } catch { return false; }
+  const world = DATA.worlds.find((entry) => entry.id === id);
+  const character = DATA.characters.find((entry) => entry.id === id);
+  if (!world && !character) return false;
+  state.world = world || worldOf(character);
+  state.character = world ? null : character;
+  return true;
+}
+window.addEventListener("hashchange", () => { if (followLink()) renderCharacter(); });
+followLink();
+$("search").addEventListener("input", (event) => {
+  state.query = event.target.value;
+  renderExports();
+});
+$("close").addEventListener("click", () => $("lightbox").close());
+$("prev").addEventListener("click", () => showBox(box.index - 1));
+$("next").addEventListener("click", () => showBox(box.index + 1));
+$("lightbox").addEventListener("click", (event) => {
+  if (event.target === $("lightbox")) $("lightbox").close();
+});
+document.addEventListener("keydown", (event) => {
+  if (!$("lightbox").open) return;
+  if (event.key === "Escape") $("lightbox").close();
+  else if (event.key === "ArrowLeft") showBox(box.index - 1);
+  else if (event.key === "ArrowRight") showBox(box.index + 1);
+  else return;
+  event.preventDefault();
+});
+setPageBackground("checker");
+renderCharacter();
+</script>
+</body>
+</html>
